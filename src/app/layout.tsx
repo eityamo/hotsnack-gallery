@@ -57,7 +57,7 @@ export default function RootLayout({
         <GalleryRoomBg />
 
         <header className="gallery-header">
-          <div className="max-w-[375px] mx-auto px-4 py-3">
+          <div className="max-w-[375px] md:max-w-5xl mx-auto px-4 py-3">
             <h1
               className="font-[family-name:var(--font-lusitana)] text-lg font-bold tracking-wide text-[#e8d5a0]"
               style={{ textShadow: "0 0 18px rgba(212,160,23,0.35)" }}
@@ -67,7 +67,7 @@ export default function RootLayout({
           </div>
         </header>
 
-        <main className="flex-1 max-w-[375px] w-full mx-auto">
+        <main className="flex-1 max-w-[375px] md:max-w-5xl w-full mx-auto">
           {children}
         </main>
 

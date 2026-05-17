@@ -58,7 +58,7 @@ export default function BottomNavigation() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 gallery-bottom-nav">
-      <div className="max-w-[375px] mx-auto flex justify-around items-center h-[70px]">
+      <div className="max-w-[375px] md:max-w-5xl mx-auto flex justify-around items-center h-[70px]">
         <button
           onClick={() => router.push("/")}
           className="flex flex-col items-center gap-1 text-xs font-[family-name:var(--font-lusitana)] cursor-pointer"
