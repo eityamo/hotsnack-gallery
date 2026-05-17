@@ -48,7 +48,12 @@ export default function CategoriesPage() {
             >
               〜{genre}展〜
             </h2>
-            <Carousel items={getByGenre(genre)} onItemClick={openModal} />
+            <div className="md:hidden">
+              <Carousel items={getByGenre(genre)} onItemClick={openModal} />
+            </div>
+            <div className="hidden md:block">
+              <GalleryGrid items={getByGenre(genre)} onItemClick={openModal} />
+            </div>
           </div>
         </div>
       ))}
@@ -166,6 +171,49 @@ function Carousel({
       {/* Pagination indicator */}
       <div className="text-center text-xs text-[#a08060] mt-2">
         {currentIndex + 1} / {items.length}
+      </div>
+    </div>
+  );
+}
+
+function GalleryGrid({
+  items,
+  onItemClick,
+}: {
+  items: Hotsnack[];
+  onItemClick: (h: Hotsnack) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="overflow-x-auto">
+      <div className="flex gap-5 px-6 pb-4 min-w-max">
+        {items.map((hotsnack, index) => {
+          const plateClass =
+            index === 0 ? "plate-gold" : index === 1 ? "plate-silver" : index === 2 ? "plate-copper" : "";
+          return (
+            <div
+              key={hotsnack.item_uuid}
+              className="w-36 flex-shrink-0 cursor-pointer"
+              onClick={() => onItemClick(hotsnack)}
+            >
+              <MedalFrame rank={index}>{index + 1}番人気</MedalFrame>
+              <div className="mt-2 px-1">
+                <PictureFrame>
+                  <img src={hotsnack.image} alt={hotsnack.name} className="w-full h-auto" />
+                </PictureFrame>
+                <div className={`mt-6 shadow-lg ${plateClass}`}>
+                  <div className="text-center text-[0.6em] font-bold pt-1 pb-0 whitespace-pre-line text-[#2c281e] leading-tight px-1">
+                    {hotsnack.name}
+                  </div>
+                  <hr className="hr-plate" />
+                  <div className="text-center text-[0.6em] pt-1 pb-1 font-[family-name:var(--font-lusitana)] text-[#2c281e]">
+                    {hotsnack.store}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
