@@ -412,6 +412,23 @@ body {
   }
 }
 
+/* Desktop: wider vignettes + larger floor tiles for wider viewport */
+@media (min-width: 768px) {
+  .grb__vignette-l,
+  .grb__vignette-r {
+    width: 180px;
+  }
+
+  .grb__floor {
+    background-size: 80px 80px;
+    background-position: 0 0, 0 40px, 40px -40px, -40px 0px;
+  }
+
+  .grb__spotlight {
+    width: 45%;
+  }
+}
+
 /* ================================================================
    GALLERY ENTRANCE — leaning paintings at room entrance
 ================================================================ */
