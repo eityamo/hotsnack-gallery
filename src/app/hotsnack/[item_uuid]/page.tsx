@@ -103,98 +103,106 @@ export default function HotsnackDetailPage() {
 
   return (
     <div className="gallery-page">
+      <div className="md:flex md:items-start">
 
-      {/* Evaluation & Like/Dislike */}
-      <div className="gallery-panel px-4 pt-6 pb-4">
-        <div className="grid grid-cols-3 gap-1 mb-1">
-          <div className="text-center">
-            <button
-              onClick={() => setMoneyModal(true)}
-              className="text-base font-bold relative cursor-pointer"
-            >
-              評価額
-              <span className="absolute -top-1 -right-4 bg-black text-white rounded-full w-4 h-4 text-[0.5em] flex items-center justify-center">
-                ?
-              </span>
-            </button>
-          </div>
-          <div className="text-center">
-            <button onClick={addLike} disabled={likeDisabled} className="p-1 text-lg disabled:opacity-50 cursor-pointer">
-              👍
-            </button>
-          </div>
-          <div className="text-center">
-            <button onClick={addDislike} disabled={dislikeDisabled} className="p-1 text-lg disabled:opacity-50 cursor-pointer">
-              👎
-            </button>
+        {/* Left (desktop) / Top (mobile): Artwork */}
+        <div className="md:w-1/2 md:shrink-0 md:sticky md:top-0">
+          <div className="gallery-panel py-8 px-10">
+            <PictureFrame>
+              <img
+                src={hotsnack.image}
+                alt={hotsnack.name}
+                className="w-full h-auto"
+              />
+            </PictureFrame>
+
+            {/* Name Plate */}
+            <div className="plate-gold mx-4 mt-10 shadow-lg">
+              <div className="text-center text-xs font-bold pt-2 pb-0 whitespace-pre-line text-[#2c281e]">
+                {hotsnack.name}
+              </div>
+              <div className="text-center text-[0.55em] font-light pt-1 pb-2 text-[#2c281e]">
+                {hotsnack.price}円（税込）
+              </div>
+              <hr className="hr-plate" />
+              <div className="text-center text-xs font-bold pt-2 pb-0 font-[family-name:var(--font-lusitana)] text-[#2c281e]">
+                {hotsnack.store}
+              </div>
+              <div className="text-center text-[0.55em] font-light pt-1 pb-0 text-[#2c281e]">
+                {getStoreYear(hotsnack.store)}
+              </div>
+              <div className="text-center text-[0.55em] font-light pt-0 pb-2 text-[#2c281e]">
+                {hotsnack.genre} / {hotsnack.ingredient}
+              </div>
+            </div>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-1">
-          <div className="text-center text-sm">
-            <AnimatedNumber value={evaluationAmount} /> 円
+
+        {/* Right (desktop) / Below (mobile): Evaluation + Description */}
+        <div className="md:w-1/2">
+          <div className="gallery-gap" />
+
+          {/* Evaluation & Like/Dislike */}
+          <div className="gallery-panel px-4 pt-6 pb-4">
+            <div className="grid grid-cols-3 gap-1 mb-1">
+              <div className="text-center">
+                <button
+                  onClick={() => setMoneyModal(true)}
+                  className="text-base font-bold relative cursor-pointer"
+                >
+                  評価額
+                  <span className="absolute -top-1 -right-4 bg-black text-white rounded-full w-4 h-4 text-[0.5em] flex items-center justify-center">
+                    ?
+                  </span>
+                </button>
+              </div>
+              <div className="text-center">
+                <button onClick={addLike} disabled={likeDisabled} className="p-1 text-lg disabled:opacity-50 cursor-pointer">
+                  👍
+                </button>
+              </div>
+              <div className="text-center">
+                <button onClick={addDislike} disabled={dislikeDisabled} className="p-1 text-lg disabled:opacity-50 cursor-pointer">
+                  👎
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              <div className="text-center text-sm">
+                <AnimatedNumber value={evaluationAmount} /> 円
+              </div>
+              <div className="text-center text-sm">{hotsnack.like_count}</div>
+              <div className="text-center text-sm">{hotsnack.dislike_count}</div>
+            </div>
           </div>
-          <div className="text-center text-sm">{hotsnack.like_count}</div>
-          <div className="text-center text-sm">{hotsnack.dislike_count}</div>
+
+          <div className="gallery-gap" />
+
+          {/* Description */}
+          <div className="gallery-panel px-4 py-4">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-1">
+                <span className="text-sm">作品解説</span>
+                <button
+                  onClick={speak}
+                  disabled={speechDisabled}
+                  className="p-1 disabled:opacity-50 cursor-pointer"
+                >
+                  🔊
+                </button>
+              </div>
+              <button onClick={() => setShow(!show)} className="p-1 text-lg cursor-pointer">
+                {show ? "▲" : "▼"}
+              </button>
+            </div>
+            {show && (
+              <p className="text-sm text-[#c8b08a] pt-2 leading-6">
+                {hotsnack.description}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="gallery-gap" />
-
-      {/* Artwork — picture frame displayed in the gallery room */}
-      <div className="gallery-panel py-8 px-10">
-        <PictureFrame>
-          <img
-            src={hotsnack.image}
-            alt={hotsnack.name}
-            className="w-full h-auto"
-          />
-        </PictureFrame>
-
-        {/* Name Plate */}
-        <div className="plate-gold mx-4 mt-10 shadow-lg">
-          <div className="text-center text-xs font-bold pt-2 pb-0 whitespace-pre-line text-[#2c281e]">
-            {hotsnack.name}
-          </div>
-          <div className="text-center text-[0.55em] font-light pt-1 pb-2 text-[#2c281e]">
-            {hotsnack.price}円（税込）
-          </div>
-          <hr className="hr-plate" />
-          <div className="text-center text-xs font-bold pt-2 pb-0 font-[family-name:var(--font-lusitana)] text-[#2c281e]">
-            {hotsnack.store}
-          </div>
-          <div className="text-center text-[0.55em] font-light pt-1 pb-0 text-[#2c281e]">
-            {getStoreYear(hotsnack.store)}
-          </div>
-          <div className="text-center text-[0.55em] font-light pt-0 pb-2 text-[#2c281e]">
-            {hotsnack.genre} / {hotsnack.ingredient}
-          </div>
-        </div>
-      </div>
-
-      <div className="gallery-gap" />
-
-      {/* Description */}
-      <div className="gallery-panel px-4 py-4">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-1">
-            <span className="text-sm">作品解説</span>
-            <button
-              onClick={speak}
-              disabled={speechDisabled}
-              className="p-1 disabled:opacity-50 cursor-pointer"
-            >
-              🔊
-            </button>
-          </div>
-          <button onClick={() => setShow(!show)} className="p-1 text-lg cursor-pointer">
-            {show ? "▲" : "▼"}
-          </button>
-        </div>
-        {show && (
-          <p className="text-sm text-[#c8b08a] pt-2 leading-6">
-            {hotsnack.description}
-          </p>
-        )}
       </div>
 
       <MoneyDescriptionModal
