@@ -36,7 +36,7 @@ src/
 │   ├── categories/             # ランキングページ (Client Component)
 │   └── api/v1/                 # API Routes
 │       ├── random/             # GET: ランダムなitem_uuid返却
-│       ├── hotsnacks/          # GET: 全件取得 (like_count DESC)
+│       ├── hotsnacks/          # GET: 表示中の全件取得 (like_count DESC)
 │       └── hotsnack/[item_uuid]/
 │           ├── route.ts        # GET: 1件取得
 │           ├── like/route.ts   # PUT: いいね+1
@@ -63,6 +63,7 @@ seed/
 - `like_count` / `dislike_count`: 評価カウント
 - `genre`: ジャンル (フランク, チキン, コロッケ等)
 - `store`: 店舗 (セブンイレブン, ファミリーマート等)
+- `status`: 1 = 表示, 0 = 非表示。API は 1 だけを返す。商品を外すときは行を削除せず 0 にする (いいね数を残すため)
 
 ## 開発時の注意
 

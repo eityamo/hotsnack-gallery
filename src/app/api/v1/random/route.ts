@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { getD1Db } from "@/lib/db";
 import { hotsnacks } from "@/db/schema";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export async function GET() {
   const db = await getD1Db();
   const result = await db
     .select({ item_uuid: hotsnacks.item_uuid })
     .from(hotsnacks)
+    .where(eq(hotsnacks.status, true))
     .orderBy(sql`RANDOM()`)
     .limit(1);
 

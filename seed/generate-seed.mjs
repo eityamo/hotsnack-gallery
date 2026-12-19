@@ -11,10 +11,10 @@ const now = "2024-01-01T00:00:00.000Z";
 const rows = [];
 
 for (let i = 1; i < lines.length; i++) {
-  // Parse CSV carefully - fields: id,item_uuid,name,price,description,image,ingredient,genre,store,country
+  // Parse CSV carefully - fields: id,item_uuid,name,price,description,image,ingredient,genre,store,country,status
   const line = lines[i];
   // Split by comma but we know the structure: first 4 fields are simple,
-  // description can contain commas, image is a URL, then ingredient,genre,store,country
+  // description can contain commas, image is a URL, then ingredient,genre,store,country,status
   const parts = line.split(",");
 
   const id = parts[0];
@@ -38,10 +38,13 @@ for (let i = 1; i < lines.length; i++) {
   const store = parts[imageIdx + 3];
   const country = parts[imageIdx + 4]?.replace(/\r/, "");
 
+  // status: 1 = 表示, 0 = 非表示（画像切れ・終売など）。省略時は表示
+  const status = parts[imageIdx + 5]?.trim() === "0" ? 0 : 1;
+
   const escapeSql = (s) => s ? s.replace(/'/g, "''").replace(/\\r\\n/g, " ").replace(/\r\n/g, " ").replace(/\r/g, "") : "";
 
   rows.push(
-    `INSERT INTO hotsnacks (id, item_uuid, name, price, description, image, ingredient, like_count, dislike_count, genre, store, country, status, created_at, updated_at) VALUES (${id}, '${escapeSql(item_uuid)}', '${escapeSql(name)}', ${price}, '${escapeSql(description)}', '${escapeSql(image)}', '${escapeSql(ingredient)}', 0, 0, '${escapeSql(genre)}', '${escapeSql(store)}', '${escapeSql(country)}', 1, '${now}', '${now}');`
+    `INSERT INTO hotsnacks (id, item_uuid, name, price, description, image, ingredient, like_count, dislike_count, genre, store, country, status, created_at, updated_at) VALUES (${id}, '${escapeSql(item_uuid)}', '${escapeSql(name)}', ${price}, '${escapeSql(description)}', '${escapeSql(image)}', '${escapeSql(ingredient)}', 0, 0, '${escapeSql(genre)}', '${escapeSql(store)}', '${escapeSql(country)}', ${status}, '${now}', '${now}');`
   );
 }
 

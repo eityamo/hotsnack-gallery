@@ -43,6 +43,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# 本番 D1 のバックアップ
+/backup/
+
 # cloudflare
 .wrangler/
 .dev.vars

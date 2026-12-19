@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getD1Db } from "@/lib/db";
 import { hotsnacks } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 
 export async function GET() {
@@ -9,6 +9,7 @@ export async function GET() {
   const result = await db
     .select()
     .from(hotsnacks)
+    .where(eq(hotsnacks.status, true))
     .orderBy(desc(hotsnacks.like_count));
 
   return NextResponse.json(result);

@@ -33,7 +33,9 @@ npm run dev              # http://localhost:3000
 | エンドポイント | メソッド | 説明 |
 |----------------|----------|------|
 | `/api/v1/random` | GET | ランダムなホットスナックのUUIDを返す |
-| `/api/v1/hotsnacks` | GET | 全件取得 (いいね数降順) |
+| `/api/v1/hotsnacks` | GET | 表示中の全件取得 (いいね数降順) |
 | `/api/v1/hotsnack/:item_uuid` | GET | 1件取得 |
 | `/api/v1/hotsnack/:item_uuid/like` | PUT | いいね+1 |
 | `/api/v1/hotsnack/:item_uuid/dislike` | PUT | 微妙+1 |
+
+どの API も `status = 1`（表示）の商品だけを扱います。画像切れなどで外す商品は、行を削除せず `seed/hotsnack.csv` の `status` 列を `0` にして `npm run generate-seed` を実行します。CSV の変更は本番 D1 には自動で反映されません。
