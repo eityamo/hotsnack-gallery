@@ -22,6 +22,8 @@ npm run db:setup:local   # ローカルD1にスキーマ作成 + シードデー
 npm run db:migrate:local # スキーマのみ適用
 npm run db:seed:local    # シードデータのみ投入
 npm run generate-seed    # CSVからseed.sqlを再生成
+npm run generate-upsert  # CSVから本番D1向けの seed/upsert.sql を作成 (実行はしない)
+npm run scrape           # 公式サイトとの差分レポートを作成 (-- --write で CSV も更新)
 ```
 
 ## ディレクトリ構成
@@ -52,7 +54,17 @@ seed/
 ├── hotsnack.csv                # マスターデータ (118件)
 ├── schema.sql                  # D1用DDL
 ├── seed.sql                    # INSERTデータ
-└── generate-seed.mjs           # CSV → seed.sql 変換スクリプト
+├── lib.mjs                     # CSV / SQL の共通処理
+├── generate-seed.mjs           # CSV → seed.sql 変換スクリプト
+├── upsert.mjs                  # upsert SQL の組み立て
+└── generate-upsert.mjs         # CSV → upsert.sql 変換スクリプト
+
+scripts/scrape/
+├── index.mjs                   # 入口 (取得 → 照合 → レポート / CSV)
+├── http.mjs                    # 取得間隔, リトライ, robots.txt, 画像の確認
+├── merge.mjs                   # 既存データとの照合
+├── report.mjs                  # Markdown レポート
+└── stores/                     # 店舗ごとのパーサー
 ```
 
 ## DB スキーマ
@@ -64,6 +76,14 @@ seed/
 - `genre`: ジャンル (フランク, チキン, コロッケ等)
 - `store`: 店舗 (セブンイレブン, ファミリーマート等)
 - `status`: 1 = 表示, 0 = 非表示。API は 1 だけを返す。商品を外すときは行を削除せず 0 にする (いいね数を残すため)
+
+## 商品データの更新
+
+手順は README の「商品データの更新」と `.agents/skills/scrape-update/SKILL.md` を参照。
+
+- 各社の規約に配慮し、取得するのは商品名・価格・販売地域・URL だけ。説明文と画像は取得・転載しない
+- セブン-イレブンは商品コードを別の商品に使い回すので、コードだけで照合しない
+- 本番 D1 への反映は人が行う。スクリプトや Actions から書き込まない
 
 ## 開発時の注意
 

@@ -46,6 +46,10 @@ next-env.d.ts
 # 本番 D1 のバックアップ
 /backup/
 
+# 生成物（scrape / generate-upsert）
+/scrape-report.md
+/seed/upsert.sql
+
 # cloudflare
 .wrangler/
 .dev.vars

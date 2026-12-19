@@ -27,6 +27,9 @@ npm run dev              # http://localhost:3000
 | `npm run db:migrate:local` | スキーマのみ適用 |
 | `npm run db:seed:local` | シードデータのみ投入 |
 | `npm run generate-seed` | CSVからseed.sqlを再生成 |
+| `npm run generate-upsert` | CSVから本番D1向けの `seed/upsert.sql` を作成 (実行はしない) |
+| `npm run scrape` | 公式サイトとの差分レポート `scrape-report.md` を作成 |
+| `npm run scrape -- --write` | 差分レポートに加えて `seed/hotsnack.csv` も更新 |
 
 ## API
 
@@ -39,3 +42,40 @@ npm run dev              # http://localhost:3000
 | `/api/v1/hotsnack/:item_uuid/dislike` | PUT | 微妙+1 |
 
 どの API も `status = 1`（表示）の商品だけを扱います。画像切れなどで外す商品は、行を削除せず `seed/hotsnack.csv` の `status` 列を `0` にして `npm run generate-seed` を実行します。CSV の変更は本番 D1 には自動で反映されません。
+
+## 商品データの更新
+
+セブン-イレブン・ファミリーマート・ローソンの公式サイトの一覧ページから、商品名・価格・販売地域・公式ページの URL だけを取得し、`seed/hotsnack.csv` と比べます。3社の利用規約は掲載内容の無断での複製・転載を制限しているため、**説明文と画像は取得・転載しません**。robots.txt は実行のたびに確認し、禁止されている場所は取得しません。
+
+| 差分 | CSV への反映 (`--write`) |
+|------|------|
+| 価格の変更 | 新しい税込価格に更新 |
+| 新しい商品 | `status=0` (非表示)、説明文と画像は空で追加 |
+| 画像を表示できない商品 | `status=0` に変更 |
+| サイトの一覧から消えた商品 | 変更しない。終売候補としてレポートに載せる |
+
+既存の商品とは「店名 + 商品名」で照合します。セブン-イレブンは商品コードを別の商品に使い回すため、コードの一致は商品名も似ているときだけ使います。1社でも取得や解析に失敗したら、何も書かずにエラーで終わります。
+
+### 定期実行
+
+GitHub Actions の `Scrape hotsnacks` が毎週月曜 6:00 (日本時間) に動き、CSV に差分があればブランチ `data/scrape-update` で PR を作成・更新します。Actions の画面から手動でも実行できます。追加のシークレットは不要ですが、リポジトリの Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にする必要があります。
+
+PR では次を確認します。
+
+1. 価格の変更が妥当か
+2. 新しい商品のうち公開するものに、自分で用意した説明文と画像を入れ、ジャンルを見直して `status` を `1` にしたか
+3. 終売を確認できた商品の `status` を `0` にしたか
+4. CSV を直したあとに `npm run generate-seed` を実行したか
+
+### 本番 D1 への反映
+
+PR をマージしても本番 D1 は変わりません。マージ後に、人が次の手順で反映します。upsert は内容が変わる行だけを更新し、いいね数には触れず、行の削除もしません。
+
+```bash
+git switch main && git pull
+npx wrangler login
+mkdir -p backup
+npx wrangler d1 export hotsnack-gallery-db --remote --output "backup/prod-$(date +%Y%m%d-%H%M).sql"
+npm run generate-upsert    # seed/upsert.sql の中身を確認する
+npx wrangler d1 execute hotsnack-gallery-db --remote --file=seed/upsert.sql
+```
