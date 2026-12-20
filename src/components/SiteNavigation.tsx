@@ -6,6 +6,7 @@ import { useCollection } from "./Collection";
 import FloorMap from "./FloorMap";
 import Icon from "./Icon";
 import { useWalk, WalkLink } from "./Walk";
+import { share, workPath } from "@/lib/share";
 
 /** 共通の案内。スマホでは画面下、PC ではヘッダー右に出す。 */
 export default function SiteNavigation() {
@@ -15,16 +16,13 @@ export default function SiteNavigation() {
   const [mapOpen, setMapOpen] = useState(false);
 
   const openRandom = () => {
-    const others = works.filter((w) => pathname !== `/hotsnack/${encodeURIComponent(w.item_uuid)}`);
+    const others = works.filter((w) => pathname !== workPath(w.item_uuid));
     const work = others[Math.floor(Math.random() * others.length)];
-    if (work) walk(`/hotsnack/${encodeURIComponent(work.item_uuid)}`, "fade");
+    if (work) walk(workPath(work.item_uuid), "fade");
   };
 
-  const share = () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin;
-    const text = `ホットスナックを、美術品として眺めてきました。\n#ホットスナック美術館\n${siteUrl}/`;
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  };
+  // 作品の前にいるときは、その作品をシェアする
+  const current = works.find((w) => pathname === workPath(w.item_uuid));
 
   const tone = (active: boolean) => `site-nav__item ${active ? "font-semibold text-accent" : "hover:text-accent"}`;
 
@@ -52,7 +50,7 @@ export default function SiteNavigation() {
           <Icon name="random" />
           おまかせ
         </button>
-        <button onClick={share} className={tone(false)}>
+        <button onClick={() => share(current)} className={tone(false)}>
           <Icon name="share" />
           シェア
         </button>

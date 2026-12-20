@@ -17,6 +17,7 @@ export default [
     languageOptions: {
       globals: {
         AbortSignal: "readonly",
+        Buffer: "readonly",
         URL: "readonly",
         console: "readonly",
         fetch: "readonly",

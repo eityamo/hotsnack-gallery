@@ -6,6 +6,8 @@ if (process.env.NODE_ENV === "development") {
 }
 
 const nextConfig: NextConfig = {
+  // 既定の一覧にないシェア先 (Bluesky など) にも、OGP を必ず <head> に入れて返す
+  htmlLimitedBots: /.*/,
   images: {
     unoptimized: true,
   },

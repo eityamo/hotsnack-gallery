@@ -23,6 +23,7 @@ npm run db:migrate:local # スキーマのみ適用
 npm run db:seed:local    # シードデータのみ投入
 npm run generate-seed    # CSVからseed.sqlを再生成
 npm run generate-upsert  # CSVから本番D1向けの seed/upsert.sql を作成 (実行はしない)
+npm run generate-og      # シェア画像 (OGP) を public/img/og/ に作成 (build の前に自動で動く)
 npm run scrape           # 公式サイトとの差分レポートを作成 (-- --write で CSV も更新)
 ```
 
@@ -34,7 +35,7 @@ src/
 │   ├── layout.tsx              # ルートレイアウト (ヘッダー + BottomNavigation)
 │   ├── page.tsx                # エントランス (Client Component)
 │   ├── globals.css             # 配色, 館内の空間, 画面の移動の動き
-│   ├── hotsnack/[item_uuid]/   # 作品の前 (Client Component)
+│   ├── hotsnack/[item_uuid]/   # 作品の前 (OGP は Server, 画面は WorkView)
 │   ├── rooms/[room]/           # 展示室 (ジャンルごとの部屋)
 │   ├── categories/             # 名品選 (いいねの多い作品)
 │   └── api/v1/                 # API Routes
@@ -52,6 +53,7 @@ src/
     ├── db.ts                   # D1接続 (getCloudflareContext経由)
     ├── client-api.ts           # 画面から API を呼ぶ関数
     ├── rooms.ts                # 部屋の順路, 壁の色, 解説文
+    ├── share.ts                # シェアの文面, サイトの URL
     └── ranking.ts              # 順位
 
 seed/
@@ -62,6 +64,8 @@ seed/
 ├── generate-seed.mjs           # CSV → seed.sql 変換スクリプト
 ├── upsert.mjs                  # upsert SQL の組み立て
 └── generate-upsert.mjs         # CSV → upsert.sql 変換スクリプト
+
+scripts/og/                     # シェア画像 (OGP) の生成
 
 scripts/scrape/
 ├── index.mjs                   # 入口 (取得 → 照合 → レポート / CSV)
@@ -93,7 +97,8 @@ scripts/scrape/
 
 - ローカルD1は `initOpenNextCloudflareForDev()` で自動バインドされる (`next.config.ts`)
 - API Routes で D1 にアクセスする際は `const db = await getD1Db()` を使用
-- ページは全て Client Component (`"use client"`)
+- ページは Client Component (`"use client"`)。作品ページだけは `page.tsx` が OGP を返す Server Component で、画面は `src/components/WorkView.tsx`
+- シェアの文面と URL は `src/lib/share.ts`、OGP 画像の絵柄は `scripts/og/design.mjs`。公式サイトの商品画像は使わない
 - モバイルファースト設計: 375px 幅を基準に、768px 以上で PC 向けの配置にする (本文の最大幅は 1152px)
 - デザインは「館内を歩く」体験: 部屋ごとに壁の色が変わり、壁沿いに横へ進み、戸口から次の部屋へ入る。部屋の追加や解説文は `src/lib/rooms.ts`
 - 作品はモーダルで出さない。`WalkLink` / `useWalk` で移動し、作品に近づく・下がる動きは View Transitions で付ける
