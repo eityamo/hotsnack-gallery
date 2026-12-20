@@ -53,7 +53,7 @@ test("館内図を開いて別の部屋へ移動できる", async ({ page }) => 
   await page.keyboard.press("Escape");
   await expect(map).toBeHidden();
   await page.getByRole("button", { name: "館内図" }).click();
-  await map.getByRole("link", { name: /第8室/ }).click();
-  await expect(page).toHaveURL(/\/rooms\/8$/);
+  await map.getByRole("link", { name: /第10室/ }).click();
+  await expect(page).toHaveURL(/\/rooms\/10$/);
   await expect(map).toBeHidden();
 });

@@ -7,7 +7,7 @@ const work = (id: number, genre: string | null, like_count = 0) => ({ id, genre,
 describe("展示室", () => {
   it("部屋の順番は票数で変わらず、作品のない部屋は番号を詰める", () => {
     const rooms = arrangeRooms([work(1, "コロッケ", 9), work(2, "からあげクン"), work(3, "謎"), work(4, null)]);
-    expect(rooms.map((r) => [r.number, r.title])).toEqual([[1, "からあげクン"], [2, "コロッケ・カツ"], [3, "その他"], [4, "謎"]]);
+    expect(rooms.map((r) => [r.number, r.title])).toEqual([[1, "からあげクン"], [2, "コロッケ"], [3, "その他"], [4, "謎"]]);
   });
 
   it("部屋の中はいいねの多い順、同数なら id 順", () => {
