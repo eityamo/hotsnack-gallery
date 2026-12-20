@@ -1,148 +1,146 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import MuseumEntrance from "@/components/MuseumEntrance";
-import PictureFrame from "@/components/PictureFrame";
+import { useCollection } from "@/components/Collection";
+import Doorway from "@/components/Doorway";
 import PrivacyPolicyModal from "@/components/PrivacyPolicyModal";
 import SpeakButton from "@/components/SpeakButton";
 import TermsModal from "@/components/TermsModal";
-import type { Hotsnack } from "@/db/schema";
-import { fetchHotsnack, fetchRandomUuid } from "@/lib/client-api";
+import { useWalk, WalkLink } from "@/components/Walk";
 
-const CONCEPT =
-  "あなたはコンビニエンスストアのホットスナックを買う時に、じっくり選んで注文をしてますか？コンビニ横では周りの人の目が気になって！なかなか選べたもんじゃありません！そんな繊細で優しいかたのために！ホットスナック美術館！は開館されました！美術品のように額縁に入ったホットスナックをじっくり鑑賞し！コンビニ横の息苦しさから解放されましょう！";
+const GUIDE =
+  "ようこそ、ホットスナック美術館へ。レジ横の数秒では、とても選びきれない。店員さんの視線も、後ろの列も気になる。そんな方のための美術館です。ここでは誰も急かしません。好きなだけ立ち止まって、一品ずつ、ゆっくりご覧ください。";
 
-const TARGET =
-  "ホットスナック美術館の対象者は、コンビニエンスストアでホットスナックを選んでいる時に、店員の視線が気になる人。ほかの客の邪魔になっていると感じる人。ホットスナックを選ぼうとレジ横に向かったら、レジに向かったと店員に間違われて気まずい思いをした経験がある人です。";
-
-const STEPS = [
-  ["来館する", "「美術館に入る」か、メニューの「ランダム」を押すと、作品が1点展示されます。"],
-  ["鑑賞する", "額縁に入ったホットスナックを、価格や材料、作品解説と一緒にじっくり眺めます。解説は音声でも聞けます。"],
-  ["査定する", "「いいね」か「微妙」を押します。いいね数 × 価格が、その作品の評価額になります。"],
+const INFO = [
+  ["開館時間", "24時間、年中無休"],
+  ["観覧料", "無料"],
+  ["所要時間", "レジ横なら3秒、ここでは何時間でも"],
+  ["お願い", "作品はお召し上がりいただけません。お近くのコンビニでお求めください。"],
 ];
 
-const VISITORS = [
-  "選んでいる時に、店員の視線が気になる人",
-  "他の客の邪魔になっていると感じる人",
-  "レジに向かったと間違われ、気まずい思いをした人",
+const MANNERS = [
+  ["歩く", "展示室は、壁に沿って横に進みます。突き当たりの戸口が次の部屋の入口です。"],
+  ["近づく", "気になる作品を選ぶと、目の前まで近づけます。作品札と音声ガイドもどうぞ。"],
+  ["査定する", "いいねを押すと、作品札に「名品」の印が付きます。いいねの数に価格を掛けたものが、その作品の評価額です。"],
 ];
 
-export default function TopPage() {
-  const [featured, setFeatured] = useState<Hotsnack | null>(null);
+export default function EntrancePage() {
+  const walk = useWalk();
+  const { rooms, works } = useCollection();
+  const [torn, setTorn] = useState(false);
+  const [today, setToday] = useState("");
   const [modal, setModal] = useState<"terms" | "privacy" | null>(null);
 
   useEffect(() => {
-    let active = true;
-    fetchRandomUuid()
-      .then(fetchHotsnack)
-      .then((h) => active && setFeatured(h))
-      .catch(console.error);
-    return () => {
-      active = false;
-    };
+    setToday(new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" }));
   }, []);
+
+  useEffect(() => {
+    if (!torn) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => walk("/rooms/1", "enter"), reduced ? 0 : 620);
+    return () => clearTimeout(timer);
+  }, [torn, walk]);
+
+  const first = rooms[0];
 
   return (
     <>
-      <MuseumEntrance />
+      <section className="scene hall" style={{ "--wall": "#efede6" } as React.CSSProperties}>
+        <div className="scene__floor" />
+        <div className="hall__inner">
+          <div className="hall__text">
+            <h1 className="font-mincho text-[2.75rem] leading-[1.2] md:text-6xl lg:text-7xl">
+              ホットスナック
+              <br />
+              美術館
+            </h1>
+            <p className="mt-4 max-w-[26em] leading-8">
+              レジ横の数秒では、とても選びきれない。
+              <br />
+              ここなら、好きなだけ立ち止まれます。
+            </p>
 
-      <section className="grid items-center gap-10 md:grid-cols-2 md:gap-16 md:py-8">
-        <div>
-          <h1 className="font-mincho text-[2.5rem] font-semibold leading-tight md:text-5xl lg:text-6xl">
-            ホットスナック
-            <br />
-            美術館
-          </h1>
-          <p className="mt-5 leading-8">
-            じっくり選びたいけど、選べない。
-            <br />
-            そんなコンビニのホットスナックを、美術品として鑑賞できます。
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            {featured ? (
-              <Link href={`/hotsnack/${featured.item_uuid}`} className="btn btn--primary">
-                美術館に入る
-              </Link>
-            ) : (
-              <button className="btn btn--primary" disabled>
-                美術館に入る
-              </button>
-            )}
-            <Link href="/categories" className="btn">
-              ランキングを見る
-            </Link>
-          </div>
-          <div className="mt-3">
-            <SpeakButton text={CONCEPT} />
-          </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-md md:max-w-none">
-          {featured ? (
-            <Link href={`/hotsnack/${featured.item_uuid}`} className="block">
-              <PictureFrame src={featured.image} alt={featured.name} />
-              <span className="mt-5 block text-center text-sm">
-                <span className="block font-mincho text-base font-semibold">{featured.name}</span>
-                <span className="text-muted">{featured.store}</span>
+            <button className={`ticket ${torn ? "ticket--torn" : ""}`} disabled={!first || torn} onClick={() => setTorn(true)}>
+              <span className="ticket__main">
+                <span className="block text-xs">{today || "本日"}有効{"　"}1名様</span>
+                <span className="mt-1 block font-mincho text-2xl">入館する</span>
+                <span className="mt-1 block text-xs">観覧料 無料</span>
               </span>
-            </Link>
-          ) : (
-            <div aria-hidden="true">
-              <div className="frame">
-                <div className="aspect-[4/3]" />
-              </div>
-              <div className="mt-5 h-[3.25rem]" />
+              <span className="ticket__stub">
+                <span className="font-mincho text-lg [writing-mode:vertical-rl]">入館券</span>
+              </span>
+            </button>
+          </div>
+
+          <div className="hall__door">
+            <p className="mb-3 text-center text-sm">
+              {first ? `第1室\u3000${first.title}` : "第1室"}
+            </p>
+            <Doorway room={first} work={first?.works[0]} />
+          </div>
+        </div>
+      </section>
+
+      <div className="page">
+        <section className="grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <div>
+            <h2 className="font-mincho text-3xl">ご来館のみなさまへ</h2>
+            <div className="mt-2">
+              <SpeakButton text={GUIDE} />
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+          <p className="text-[1.0625rem] leading-9">{GUIDE}</p>
+        </section>
 
-      <section className="mt-16 border-t border-line pt-10 md:mt-20 md:pt-14">
-        <h2 className="font-mincho text-2xl font-semibold">楽しみ方</h2>
-        <ol className="mt-6 grid gap-8 md:grid-cols-3 md:gap-10">
-          {STEPS.map(([title, body], i) => (
-            <li key={title}>
-              <h3 className="flex items-baseline gap-3 font-mincho text-lg font-semibold">
-                <span className="text-2xl text-accent">{i + 1}</span>
-                {title}
-              </h3>
-              <p className="mt-2 text-[0.9375rem]">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="mt-16 grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <h2 className="font-mincho text-3xl">鑑賞のしかた</h2>
+          <dl>
+            {MANNERS.map(([title, body]) => (
+              <div key={title} className="border-t border-line py-5 sm:flex sm:gap-6">
+                <dt className="w-28 shrink-0 font-mincho text-xl">{title}</dt>
+                <dd className="mt-1 text-[0.9375rem] sm:mt-0">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-      <section className="mt-14 border-t border-line pt-10 md:pt-14">
-        <div className="flex flex-wrap items-center justify-between gap-x-6">
-          <h2 className="font-mincho text-2xl font-semibold">こんな人に来てほしい</h2>
-          <SpeakButton text={TARGET} />
-        </div>
-        <ul className="mt-5 grid gap-3 md:grid-cols-3 md:gap-6">
-          {VISITORS.map((text) => (
-            <li key={text} className="border border-line bg-paper p-5 text-[0.9375rem]">
-              {text}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="mt-16 grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <h2 className="font-mincho text-3xl">ご利用案内</h2>
+          <dl className="text-[0.9375rem]">
+            {INFO.map(([label, value]) => (
+              <div key={label} className="flex gap-6 border-t border-line py-3.5">
+                <dt className="w-28 shrink-0 text-muted">{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            {works.length > 0 && (
+              <div className="flex gap-6 border-t border-line py-3.5">
+                <dt className="w-28 shrink-0 text-muted">展示</dt>
+                <dd>
+                  全{rooms.length}室、{works.length}点（
+                  <WalkLink href="/categories" step="fade" className="underline hover:text-accent">
+                    名品選を見る
+                  </WalkLink>
+                  ）
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
 
-      <footer className="mt-14 flex flex-wrap gap-x-6 border-t border-line pt-4 text-sm text-muted">
-        <button onClick={() => setModal("terms")} className="min-h-11 hover:text-accent">
-          利用規約
-        </button>
-        <button onClick={() => setModal("privacy")} className="min-h-11 hover:text-accent">
-          プライバシーポリシー
-        </button>
-        <a
-          href="https://twitter.com/eityamo"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center hover:text-accent"
-        >
-          問い合わせ
-        </a>
-      </footer>
+        <footer className="mt-16 flex flex-wrap gap-x-6 border-t border-line pt-4 text-sm text-muted">
+          <button onClick={() => setModal("terms")} className="min-h-11 hover:text-accent">
+            利用規約
+          </button>
+          <button onClick={() => setModal("privacy")} className="min-h-11 hover:text-accent">
+            プライバシーポリシー
+          </button>
+          <a href="https://twitter.com/eityamo" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-accent">
+            問い合わせ
+          </a>
+        </footer>
+      </div>
 
       {modal === "terms" && <TermsModal onClose={() => setModal(null)} />}
       {modal === "privacy" && <PrivacyPolicyModal onClose={() => setModal(null)} />}

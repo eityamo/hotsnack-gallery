@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import { Lusitana } from "next/font/google";
+import { Lusitana, Shippori_Mincho } from "next/font/google";
 import "./globals.css";
+import { CollectionProvider } from "@/components/Collection";
 import SiteNavigation from "@/components/SiteNavigation";
+import { WalkLink, WalkProvider } from "@/components/Walk";
 
 const lusitana = Lusitana({
   weight: ["400", "700"],
   subsets: ["latin"],
   variable: "--font-lusitana",
+});
+
+// 日本語は字形が多いので、使う分だけをブラウザに読み込ませる
+const shippori = Shippori_Mincho({
+  weight: "600",
+  preload: false,
+  variable: "--font-shippori",
 });
 
 export const metadata: Metadata = {
@@ -38,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={lusitana.variable}>
+    <html lang="ja" className={`${lusitana.variable} ${shippori.variable}`}>
       <head>
         {process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
           <>
@@ -59,21 +67,18 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className="flex min-h-dvh flex-col">
-        <header className="sticky top-0 z-40 border-b border-line bg-paper">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:h-16 md:px-8">
-            <Link href="/" className="font-[family-name:var(--font-lusitana)] text-lg font-bold tracking-wide">
-              HOTSNACK GALLERY
-            </Link>
-            <SiteNavigation placement="header" />
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
-          {children}
-        </main>
-
-        <SiteNavigation placement="bottom" />
+      <body>
+        <CollectionProvider>
+          <WalkProvider>
+            <header className="site-header">
+              <WalkLink href="/" step="back" className="font-[family-name:var(--font-lusitana)] text-lg font-bold tracking-wide">
+                HOTSNACK GALLERY
+              </WalkLink>
+              <SiteNavigation />
+            </header>
+            <main>{children}</main>
+          </WalkProvider>
+        </CollectionProvider>
       </body>
     </html>
   );

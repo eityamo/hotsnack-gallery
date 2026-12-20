@@ -1,88 +1,57 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import HotsnackDetailModal from "@/components/HotsnackDetailModal";
-import Icon from "@/components/Icon";
+import { useCollection } from "@/components/Collection";
+import Notice from "@/components/Notice";
 import PictureFrame from "@/components/PictureFrame";
-import type { Hotsnack } from "@/db/schema";
-import { fetchHotsnacks } from "@/lib/client-api";
-import { groupByGenre, rankOf } from "@/lib/ranking";
+import { WalkLink } from "@/components/Walk";
+import { rankOf } from "@/lib/ranking";
 
-export default function CategoriesPage() {
-  const [hotsnacks, setHotsnacks] = useState<Hotsnack[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
+const LIMIT = 10;
 
-  useEffect(() => {
-    fetchHotsnacks()
-      .then(setHotsnacks)
-      .catch(() => setFailed(true));
-  }, []);
+export default function MasterpiecesPage() {
+  const { status, works } = useCollection();
+  if (status !== "ready") return <Notice />;
 
-  const groups = useMemo(() => groupByGenre(hotsnacks ?? []), [hotsnacks]);
-  const selected = hotsnacks?.find((h) => h.item_uuid === selectedUuid);
-
-  // 一覧の元データを更新するので、票数も順位もその場で変わる
-  const applyChange = (changed: Hotsnack) =>
-    setHotsnacks((list) => list?.map((h) => (h.item_uuid === changed.item_uuid ? changed : h)) ?? null);
+  const chosen = works
+    .filter((w) => w.like_count > 0)
+    .sort((a, b) => b.like_count - a.like_count || a.id - b.id)
+    .slice(0, LIMIT);
 
   return (
-    <>
-      <h1 className="font-mincho text-3xl font-semibold md:text-4xl">ランキング</h1>
-      <p className="mt-2 text-[0.9375rem] text-muted">ジャンルごとに、いいねの多い順で展示しています。</p>
+    <div className="page">
+      <h1 className="font-mincho text-4xl md:text-5xl">名品選</h1>
+      <p className="mt-3 text-[0.9375rem] text-muted">来館者のいいねが多い作品を、{LIMIT}点まで掲げています。</p>
 
-      {failed && <p className="py-20 text-center">作品を読み込めませんでした。ページを再読み込みしてください。</p>}
-      {!failed && !hotsnacks && <p className="py-20 text-center text-muted">展示を準備しています…</p>}
-
-      {groups.length > 0 && (
-        <nav
-          aria-label="ジャンル"
-          className="sticky top-14 z-30 -mx-5 mt-6 flex gap-2 overflow-x-auto border-b border-line bg-wall px-5 py-2 md:static md:mx-0 md:flex-wrap md:px-0 md:pb-5"
-        >
-          {groups.map(({ genre }, i) => (
-            <a
-              key={genre}
-              href={`#genre-${i}`}
-              className="inline-flex min-h-11 shrink-0 items-center rounded border border-line bg-paper px-3 text-sm hover:border-accent hover:text-accent"
-            >
-              {genre}
-            </a>
-          ))}
-        </nav>
-      )}
-
-      {groups.map(({ genre, items }, i) => (
-        <section key={genre} id={`genre-${i}`} className="pt-10 md:pt-14">
-          <h2 className="font-mincho text-xl font-semibold md:text-2xl">
-            {genre}展<span className="ml-3 font-gothic text-sm font-normal text-muted">{items.length}点</span>
-          </h2>
-          <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-7">
-            {items.map((h) => {
-              const rank = rankOf(h, items);
-              return (
-                <li key={h.item_uuid}>
-                  <button onClick={() => setSelectedUuid(h.item_uuid)} className="group block w-full text-left">
-                    <PictureFrame src={h.image} alt="" small />
-                    <span className="mt-4 block text-sm font-semibold leading-snug group-hover:text-accent">{h.name}</span>
-                    <span className="mt-0.5 block text-xs text-muted">{h.store}</span>
-                    <span className="mt-1.5 flex items-center gap-3 text-sm">
-                      <span className="inline-flex items-center gap-1 tabular-nums" aria-label={`いいね ${h.like_count}`} data-testid={`likes-${h.item_uuid}`}>
-                        <Icon name="like" className="h-4 w-4 text-accent" />
-                        {h.like_count.toLocaleString()}
-                      </span>
-                      {rank && <span className="font-semibold text-accent">{rank}位</span>}
+      {chosen.length === 0 ? (
+        <div className="mx-auto mt-12 max-w-sm text-center">
+          <PictureFrame />
+          <p className="mt-8 font-mincho text-2xl">まだ空席です</p>
+          <p className="mt-2 text-[0.9375rem]">最初の一票で、ここに作品が掛かります。</p>
+          <WalkLink href="/rooms/1" step="enter" className="btn btn--primary mt-6">
+            第1室から選ぶ
+          </WalkLink>
+        </div>
+      ) : (
+        <ol className="masterpieces">
+          {chosen.map((work) => (
+            <li key={work.item_uuid}>
+              <WalkLink href={`/hotsnack/${encodeURIComponent(work.item_uuid)}`} step="fade" className="group block">
+                <PictureFrame src={work.image} />
+                <span className="mt-5 flex items-start gap-4">
+                  <span className="shrink-0 font-mincho text-3xl leading-none text-accent">{rankOf(work, works)}位</span>
+                  <span>
+                    <span className="work-name block font-mincho text-lg leading-snug group-hover:text-accent">{work.name}</span>
+                    <span className="block text-sm text-muted">{work.store}</span>
+                    <span className="mt-1 block text-sm tabular-nums">
+                      いいね {work.like_count.toLocaleString()}{"　"}評価額 {(work.like_count * work.price).toLocaleString()}円
                     </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-
-      {selected && (
-        <HotsnackDetailModal hotsnack={selected} onChange={applyChange} onClose={() => setSelectedUuid(null)} />
+                  </span>
+                </span>
+              </WalkLink>
+            </li>
+          ))}
+        </ol>
       )}
-    </>
+    </div>
   );
 }

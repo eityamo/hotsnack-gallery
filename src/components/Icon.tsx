@@ -8,6 +8,10 @@ const PATHS = {
   sound: "M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11",
   stop: "M6 6h12v12H6z",
   close: "M6 6l12 12M18 6L6 18",
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15",
+  left: "M15 5l-7 7 7 7",
+  right: "M9 5l7 7-7 7",
+  back: "M20 12H5M11 6l-6 6 6 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

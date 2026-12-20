@@ -32,10 +32,11 @@ npm run scrape           # 公式サイトとの差分レポートを作成 (-- 
 src/
 ├── app/
 │   ├── layout.tsx              # ルートレイアウト (ヘッダー + BottomNavigation)
-│   ├── page.tsx                # トップページ (Client Component)
-│   ├── globals.css             # 配色, 額縁, ボタン, モーダル, 入口の演出
-│   ├── hotsnack/[item_uuid]/   # 商品詳細ページ (Client Component)
-│   ├── categories/             # ランキングページ (Client Component)
+│   ├── page.tsx                # エントランス (Client Component)
+│   ├── globals.css             # 配色, 館内の空間, 画面の移動の動き
+│   ├── hotsnack/[item_uuid]/   # 作品の前 (Client Component)
+│   ├── rooms/[room]/           # 展示室 (ジャンルごとの部屋)
+│   ├── categories/             # 名品選 (いいねの多い作品)
 │   └── api/v1/                 # API Routes
 │       ├── random/             # GET: ランダムなitem_uuid返却
 │       ├── hotsnacks/          # GET: 表示中の全件取得 (like_count DESC)
@@ -50,7 +51,8 @@ src/
 └── lib/
     ├── db.ts                   # D1接続 (getCloudflareContext経由)
     ├── client-api.ts           # 画面から API を呼ぶ関数
-    └── ranking.ts              # ジャンル分けと順位
+    ├── rooms.ts                # 部屋の順路, 壁の色, 解説文
+    └── ranking.ts              # 順位
 
 seed/
 ├── hotsnack.csv                # マスターデータ (118件)
@@ -93,6 +95,9 @@ scripts/scrape/
 - API Routes で D1 にアクセスする際は `const db = await getD1Db()` を使用
 - ページは全て Client Component (`"use client"`)
 - モバイルファースト設計: 375px 幅を基準に、768px 以上で PC 向けの配置にする (本文の最大幅は 1152px)
-- デザインは「明るい美術館」: 白い壁 `#f6f5ee`、細い額縁、白いキャプション。赤はいいねと主要ボタンだけに使う。色は `globals.css` の `@theme` に定義
-- フォント: ロゴは Lusitana (Google Fonts)、見出しは明朝 (`font-mincho`)、本文はゴシック
-- 作品の表示は `HotsnackDetail` に集約 (詳細ページとモーダルで共用)。投票後は API が返す保存後の作品で画面を更新する
+- デザインは「館内を歩く」体験: 部屋ごとに壁の色が変わり、壁沿いに横へ進み、戸口から次の部屋へ入る。部屋の追加や解説文は `src/lib/rooms.ts`
+- 作品はモーダルで出さない。`WalkLink` / `useWalk` で移動し、作品に近づく・下がる動きは View Transitions で付ける
+- モーダル (`Modal`) は館内図や規約など、印刷物にあたるものだけに使う
+- 作品データは `CollectionProvider` が1か所で持つ。投票は必ず `castVote` を使う (票数と順位が全画面でそろう)
+- 赤はいいね・名品の印・主要ボタンに使う
+- フォント: ロゴは Lusitana、見出しは Shippori Mincho (`font-mincho`)、本文はゴシック

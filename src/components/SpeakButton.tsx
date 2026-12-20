@@ -38,7 +38,7 @@ export default function SpeakButton({ text }: { text: string }) {
       className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-accent"
     >
       <Icon name={speaking ? "stop" : "sound"} />
-      {speaking ? "停止" : "音声で聞く"}
+      {speaking ? "音声ガイドを止める" : "音声ガイド"}
     </button>
   );
 }

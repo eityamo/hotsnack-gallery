@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 
-interface ModalProps {
+interface LeafletProps {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
 }
 
-/** 表示したいときだけマウントする。Esc・背景のクリック・閉じるボタンで閉じる。 */
-export default function Modal({ title, onClose, children, className = "max-w-3xl" }: ModalProps) {
+/**
+ * 館内で配る印刷物。たたまれた紙が開くように現れ、たたんで閉じる。
+ * 表示したいときだけマウントする。
+ */
+export default function Modal({ title, onClose, children, className = "max-w-3xl" }: LeafletProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [folding, setFolding] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -20,26 +24,35 @@ export default function Modal({ title, onClose, children, className = "max-w-3xl
     return () => dialog?.close();
   }, []);
 
+  useEffect(() => {
+    if (!folding) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(onClose, reduced ? 0 : 220);
+    return () => clearTimeout(timer);
+  }, [folding, onClose]);
+
   return (
     <dialog
       ref={ref}
       aria-label={title}
-      className={`modal ${className}`}
+      className={`leaflet ${folding ? "leaflet--folding" : ""} ${className}`}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        setFolding(true);
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) setFolding(true);
       }}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-wall py-2 pl-5 pr-2 md:pl-8">
-        <h2 className="font-mincho text-lg font-semibold">{title}</h2>
-        <button onClick={onClose} aria-label="閉じる" className="grid h-11 w-11 place-items-center hover:text-accent">
-          <Icon name="close" />
-        </button>
+      <div className="leaflet__paper">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper py-2 pl-5 pr-2 md:pl-8">
+          <h2 className="font-mincho text-xl">{title}</h2>
+          <button onClick={() => setFolding(true)} aria-label="閉じる" className="grid h-11 w-11 place-items-center hover:text-accent">
+            <Icon name="close" />
+          </button>
+        </div>
+        <div className="p-5 md:p-8">{children}</div>
       </div>
-      <div className="p-5 md:p-8">{children}</div>
     </dialog>
   );
 }

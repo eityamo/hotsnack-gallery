@@ -1,24 +1,29 @@
 @import "tailwindcss";
 
-/* 配色: 白い壁・紙のキャプション・墨色の文字・赤（いいねと主要ボタンだけ） */
+/* 共通の配色。壁の色は部屋ごとに --wall で渡す (src/lib/rooms.ts) */
 @theme {
-  --color-wall: #f6f5ee;
+  --color-wall: #f3f1eb;
   --color-paper: #fffefb;
-  --color-ink: #26231e;
-  --color-muted: #676155;
-  --color-line: #dcd8cb;
-  --color-accent: #b3402a;
-  --color-accent-dark: #93321f;
-  --font-mincho:
-    "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP",
-    "Noto Serif CJK JP", serif;
-  --font-gothic:
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium",
-    "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  --color-ink: #24211d;
+  --color-muted: #645e53;
+  --color-line: #d9d5c9;
+  --color-accent: #b02e22;
+  --color-accent-dark: #8e2319;
+  --font-mincho: var(--font-shippori), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --font-gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
 }
 
-html {
-  scroll-padding-top: 8rem;
+:root {
+  --scene-height: max(540px, calc(100dvh - var(--header) - var(--footer)));
+  --header: 56px;
+  --footer: calc(64px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header: 64px;
+    --footer: 0px;
+  }
 }
 
 html:has(dialog[open]) {
@@ -31,6 +36,8 @@ body {
   font-family: var(--font-gothic);
   line-height: 1.75;
   line-break: strict;
+  text-wrap: pretty;
+  padding-bottom: var(--footer);
 }
 
 button:not(:disabled) {
@@ -38,51 +45,594 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
-/* Tailwind のユーティリティで上書きできるよう components レイヤーに置く */
 @layer components {
-  /* 額縁: 細い墨色の枠と白いマット。作品の縦横比が違っても大きさがそろう */
-  .frame {
+  .font-mincho {
+    font-weight: 600;
+  }
+
+  /* 作品名は、できるだけ空白の位置で折り返す */
+  .work-name {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .page {
+      padding: 4.5rem 2rem 5rem;
+    }
+  }
+
+  /* ---------- ヘッダーと案内 ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header);
+    padding: 0 1.25rem;
     background: var(--color-paper);
-    border: 6px solid #37322a;
-    padding: 8%;
+    border-bottom: 1px solid var(--color-line);
+    view-transition-name: site-header;
+  }
+
+  .site-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: var(--footer);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-paper);
+    border-top: 1px solid var(--color-line);
+    view-transition-name: site-nav;
+  }
+
+  .site-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .site-nav__item:disabled {
+    opacity: 0.5;
+  }
+
+  @media (min-width: 768px) {
+    .site-header {
+      padding: 0 2rem;
+    }
+
+    .site-nav {
+      position: static;
+      display: flex;
+      gap: 1.75rem;
+      height: auto;
+      padding: 0;
+      border: 0;
+      view-transition-name: none;
+    }
+
+    .site-nav__item {
+      flex-direction: row;
+      gap: 0.5rem;
+      min-height: 44px;
+      font-size: 0.875rem;
+    }
+  }
+
+  /* ---------- 館内の空間: 壁、照明レール、床 ---------- */
+  .scene {
+    --on-wall: var(--color-ink);
+    --floor: 17%;
+    position: relative;
+    min-height: var(--scene-height);
+    color: var(--on-wall);
+    /* 上からの照明で、壁は天井側がわずかに明るい */
+    background:
+      linear-gradient(rgb(255 255 255 / 0.1), transparent 45%, rgb(0 0 0 / 0.1)),
+      var(--wall);
+  }
+
+  .scene[data-tone="light"] {
+    --on-wall: #fff;
+  }
+
+  .scene__rail {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    background: linear-gradient(#f6f4ee 0 6px, #2b2926 6px);
+  }
+
+  /* 壁と平行に張った床板。奥ほど間隔が狭い */
+  .scene__floor {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--floor);
+    border-top: 9px solid #f1eee6;
+    background:
+      linear-gradient(rgb(0 0 0 / 0.24), transparent 34%),
+      linear-gradient(
+        transparent 11%, rgb(60 40 20 / 0.22) 11% 12%, transparent 12% 27%,
+        rgb(60 40 20 / 0.22) 27% 28.2%, transparent 28.2% 50%,
+        rgb(60 40 20 / 0.2) 50% 51.4%, transparent 51.4%
+      ),
+      linear-gradient(#a88f6d, #c9b390);
+  }
+
+  /* ---------- 額装した作品 ---------- */
+  .frame {
+    position: relative;
+    /* 辺ごとに明るさを変えると、角に留め継ぎの線が出る */
+    border: clamp(8px, 3.2cqi, 16px) solid;
+    border-color: #7b5b3d #553c26 #463120 #684b31;
+    background: var(--color-paper);
     box-shadow:
-      inset 0 2px 5px rgb(38 35 30 / 0.22),
-      0 2px 3px rgb(38 35 30 / 0.16),
-      0 14px 26px -10px rgb(38 35 30 / 0.32);
+      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 2px 3px rgb(0 0 0 / 0.35),
+      0 20px 24px -10px rgb(0 0 0 / 0.5);
   }
 
-  .frame--small {
-    border-width: 4px;
+  .frame__mat {
+    padding: 9%;
+    box-shadow: inset 0 5px 7px -2px rgb(0 0 0 / 0.38), inset 3px 0 5px -3px rgb(0 0 0 / 0.25);
   }
 
-  .frame img {
+  .frame__mat > * {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: contain;
   }
 
-  /* ボタン */
+  /* 作品札。壁から少し浮いた厚紙 */
+  .placard {
+    position: relative;
+    display: block;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    box-shadow: 0 1px 0 #cfcabd, 0 2px 0 #bdb7a8, 0 6px 10px -2px rgb(0 0 0 / 0.35);
+  }
+
+  /* 名品の朱印 */
+  .seal {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 3px double var(--color-accent);
+    border-radius: 50%;
+    color: var(--color-accent);
+    font-family: var(--font-mincho);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1;
+    transform: rotate(-9deg);
+    mix-blend-mode: multiply;
+    animation: stamp 0.32s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .seal--small {
+    top: auto;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.75rem;
+    animation: none;
+  }
+
+  /* ---------- 展示室 ---------- */
+  .wall {
+    position: absolute;
+    inset: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .wall:focus-visible {
+    outline-offset: -6px;
+  }
+
+  .wall__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(3rem, 9vw, 7rem);
+    width: max-content;
+    min-width: 100%;
+    height: 100%;
+    padding: 34px clamp(1.5rem, 8vw, 7rem) 0;
+  }
+
+  .wall__inner > :not(.scene__rail, .scene__floor, ul),
+  .work {
+    position: relative;
+    flex: none;
+    margin-bottom: calc(var(--scene-height) * 0.17);
+  }
+
+  /* 戸口は床から立ち上げる (9px は幅木の高さ) */
+  .wall__inner > .wall__exit:has(.doorway) {
+    align-self: flex-end;
+    margin-bottom: calc(var(--scene-height) * 0.17 - 9px);
+  }
+
+  .wall__text {
+    width: min(78vw, 22rem);
+  }
+
+  .work {
+    width: min(72vw, 21rem, 46dvh);
+    container-type: inline-size;
+  }
+
+  .work--lead {
+    width: min(80vw, 27rem, 56dvh);
+  }
+
+  .work__link {
+    display: block;
+  }
+
+  .work__link .frame {
+    transition: transform 0.3s ease;
+  }
+
+  .work__link:hover .frame {
+    transform: translateY(-4px);
+  }
+
+  .work__placard {
+    width: 78%;
+    min-height: 5.5rem;
+    margin: 1.5rem 0 0 auto;
+    padding: 0.625rem 0.75rem;
+  }
+
+  /* スポットライト: 器具と、壁に落ちる光 */
+  .work::before,
+  .study__work::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: -34% -26% -24%;
+    background: radial-gradient(closest-side, rgb(255 246 222 / 0.5), rgb(255 246 222 / 0.2) 55%, transparent);
+    pointer-events: none;
+  }
+
+  .work > *,
+  .study__work > * {
+    position: relative;
+  }
+
+  .wall__exit a:hover .doorway__glow {
+    opacity: 0.5;
+  }
+
+  .scene__steps {
+    position: absolute;
+    right: 2rem;
+    bottom: 1.75rem;
+    display: none;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .scene__steps {
+      display: flex;
+    }
+  }
+
+  .step-button,
+  .scene__steps button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+
+  .scene__steps button:hover,
+  a.step-button:hover {
+    color: var(--color-accent);
+  }
+
+  /* ---------- 戸口 ---------- */
+  .doorway {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: min(62vw, 17rem, 36dvh);
+    aspect-ratio: 5 / 8;
+    border: 10px solid #f7f5ef;
+    border-bottom: 0;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.18), 0 8px 24px rgb(0 0 0 / 0.28);
+  }
+
+  .doorway__work {
+    position: absolute;
+    top: 33%;
+    left: 28%;
+    width: 44%;
+    container-type: inline-size;
+  }
+
+  .doorway__glow {
+    position: absolute;
+    inset: 12% 12% 22%;
+    background: radial-gradient(closest-side, #fff3d4, transparent);
+    opacity: 0.32;
+    transition: opacity 0.3s;
+  }
+
+  /* ---------- エントランス ---------- */
+  .hall__inner {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2.25rem 1.25rem 0;
+  }
+
+  .hall__door {
+    justify-self: center;
+    padding-bottom: 3.5rem;
+  }
+
+  .hall .scene__floor {
+    --floor: 130px;
+  }
+
+  @media (min-width: 768px) {
+    .hall__inner {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: end;
+      min-height: inherit;
+      padding: 2rem 2rem 0;
+    }
+
+    .hall__text {
+      align-self: center;
+      padding-bottom: 130px;
+    }
+
+    .hall__door {
+      padding-bottom: 121px;
+    }
+
+    .hall .doorway {
+      width: min(24rem, 30vw, 44dvh);
+    }
+  }
+
+  /* 入館券。押すと半券がもぎられる */
+  .ticket {
+    display: flex;
+    margin-top: 1.75rem;
+    text-align: left;
+    color: #fff;
+    filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.25));
+    transition: transform 0.2s;
+  }
+
+  .ticket:hover:not(:disabled) {
+    transform: translateY(-3px);
+  }
+
+  .ticket__main,
+  .ticket__stub {
+    background: var(--color-accent);
+  }
+
+  .ticket__main {
+    width: 14rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .ticket__stub {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    border-left: 2px dashed rgb(255 255 255 / 0.7);
+    transform-origin: 0 100%;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.9, 0.6), opacity 0.6s 0.1s;
+  }
+
+  .ticket--torn .ticket__stub {
+    transform: translate(26px, 70px) rotate(24deg);
+    opacity: 0;
+  }
+
+  /* ---------- 作品の前 ---------- */
+  .study {
+    --floor: 110px;
+    overflow: clip;
+  }
+
+  .study__inner {
+    position: relative;
+    display: grid;
+    gap: 1.75rem;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 9rem;
+  }
+
+  .study__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .study__work {
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .study__placard {
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .study__inner {
+      grid-template-columns: 1.25fr 1fr;
+      align-items: center;
+      gap: 1.5rem clamp(2rem, 5vw, 5rem);
+      padding: 1.5rem 2rem 150px;
+    }
+
+    .study__bar {
+      grid-column: 1 / -1;
+    }
+
+    .study__placard {
+      padding: 1.75rem;
+    }
+  }
+
+  /* ---------- 名品選 ---------- */
+  .masterpieces {
+    display: grid;
+    gap: 3.5rem 3rem;
+    margin-top: 2.5rem;
+  }
+
+  .masterpieces > li {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  @media (min-width: 640px) {
+    .masterpieces {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .masterpieces > li {
+      grid-column: span 2;
+    }
+
+    .masterpieces > li:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+
+    .masterpieces > li:only-child {
+      grid-column: 2 / span 4;
+    }
+  }
+
+  /* ---------- 館内図 ---------- */
+  .floor-map {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 3px solid var(--color-ink);
+  }
+
+  .floor-map li {
+    position: relative;
+    border: 3px solid var(--color-ink);
+  }
+
+  .floor-map li:first-child::before,
+  .floor-map li:not([data-door=""])::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    background: var(--color-paper);
+  }
+
+  /* 壁の切れ目。隣り合う2枚の壁 (6px) をまたぐ */
+  .floor-map li[data-door="right"]::after,
+  .floor-map li[data-door="left"]::after {
+    top: 36%;
+    width: 6px;
+    height: 28%;
+  }
+
+  .floor-map li[data-door="right"]::after {
+    right: -6px;
+  }
+
+  .floor-map li[data-door="left"]::after {
+    left: -6px;
+  }
+
+  .floor-map li[data-door="bottom"]::after {
+    bottom: -6px;
+    left: 36%;
+    width: 28%;
+    height: 6px;
+  }
+
+  .floor-map li:first-child::before {
+    top: -6px;
+    left: 12px;
+    width: 28px;
+    height: 6px;
+  }
+
+  .floor-map__room {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 6rem;
+    padding: 0.5rem 0.625rem;
+  }
+
+  .floor-map__room:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .floor-map__here {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ---------- ボタン ---------- */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 48px;
-    white-space: nowrap;
     padding: 0.5rem 1.5rem;
-    border: 1px solid var(--color-ink);
-    border-radius: 4px;
+    border: 1px solid currentColor;
     font-size: 0.9375rem;
     font-weight: 600;
-    transition:
-      background-color 0.15s,
-      color 0.15s,
-      border-color 0.15s;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
   }
 
   .btn:hover:not(:disabled) {
@@ -106,21 +656,143 @@ button:not(:disabled) {
     color: #fff;
   }
 
-  /* モーダル */
-  .modal {
+  /* ---------- 印刷物 (モーダル) ---------- */
+  .leaflet {
     margin: auto;
-    width: calc(100% - 2rem);
-    max-height: calc(100dvh - 2rem);
+    width: calc(100% - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--color-wall);
+    background: none;
     color: var(--color-ink);
-    border-radius: 6px;
-    box-shadow: 0 24px 60px rgb(38 35 30 / 0.35);
+    perspective: 1400px;
   }
 
-  .modal::backdrop {
-    background: rgb(38 35 30 / 0.6);
+  .leaflet::backdrop {
+    background: rgb(20 18 15 / 0.62);
+    animation: fade-in 0.25s;
+  }
+
+  .leaflet__paper {
+    /* 三つ折りの折り目 */
+    background:
+      linear-gradient(90deg, transparent 33%, rgb(0 0 0 / 0.05) 33.3%, rgb(255 255 255 / 0.6) 33.6%, transparent 35%),
+      linear-gradient(90deg, transparent 66%, rgb(0 0 0 / 0.05) 66.6%, rgb(255 255 255 / 0.6) 66.9%, transparent 68%),
+      var(--color-paper);
+    animation: unfold 0.42s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .leaflet--folding .leaflet__paper {
+    animation: unfold 0.22s ease-in reverse forwards;
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: rotateY(-68deg) scaleX(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    transform: rotate(-9deg) scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- 画面の移動 (src/components/Walk.tsx) ---------- */
+html[data-walk="approach"] [data-active-work],
+html[data-walk="back"] [data-active-work] {
+  view-transition-name: artwork;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-nav) {
+  z-index: 10;
+}
+
+::view-transition-group(artwork) {
+  z-index: 5;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+html[data-walk="approach"]::view-transition-old(root),
+html[data-walk="back"]::view-transition-old(root) {
+  /* 前の壁を残したまま次の壁を重ね、途中で白く抜けないようにする */
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-walk="approach"]::view-transition-new(root),
+html[data-walk="back"]::view-transition-new(root) {
+  animation: fade-in 0.45s 0.1s both;
+  mix-blend-mode: normal;
+}
+
+/* 戸口へ踏み込む */
+html[data-walk="enter"]::view-transition-old(root) {
+  transform-origin: 72% 55%;
+  animation: step-in 0.7s cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+
+html[data-walk="enter"]::view-transition-new(root) {
+  animation: arrive 0.7s 0.35s cubic-bezier(0.1, 0.6, 0.2, 1) both;
+}
+
+@keyframes step-in {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
+
+/* 壁沿いに歩く */
+html[data-walk="next"]::view-transition-old(root),
+html[data-walk="prev"]::view-transition-new(root) {
+  --side: -100%;
+}
+
+html[data-walk="next"]::view-transition-new(root),
+html[data-walk="prev"]::view-transition-old(root) {
+  --side: 100%;
+}
+
+html:is([data-walk="next"], [data-walk="prev"])::view-transition-old(root) {
+  animation: walk-out 0.5s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+html:is([data-walk="next"], [data-walk="prev"])::view-transition-new(root) {
+  animation: walk-in 0.5s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+html:is([data-walk="next"], [data-walk="prev"])::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+@keyframes walk-out {
+  to {
+    transform: translateX(var(--side));
+  }
+}
+
+@keyframes walk-in {
+  from {
+    transform: translateX(var(--side));
   }
 }
 
@@ -142,63 +814,11 @@ button:not(:disabled) {
   list-style: disc;
 }
 
-/* 入口: 白い扉が左右に開く */
-.entrance {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  width: 100%;
-  overflow: hidden;
-}
-
-.entrance--pending {
-  background: var(--color-wall);
-}
-
-.entrance__door {
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  background: var(--color-paper);
-  transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1);
-}
-
-.entrance__door--left {
-  left: 0;
-  border-right: 1px solid var(--color-line);
-}
-
-.entrance__door--right {
-  right: 0;
-}
-
-.entrance__title {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 0.25s;
-}
-
-.entrance--opening .entrance__door--left {
-  transform: translateX(-100%);
-}
-
-.entrance--opening .entrance__door--right {
-  transform: translateX(100%);
-}
-
-.entrance--opening .entrance__title {
-  opacity: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::backdrop {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
