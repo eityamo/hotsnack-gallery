@@ -63,7 +63,7 @@ describe("展示室", () => {
 
   it("部屋ごとの title と正規 URL を付け、ない部屋は 404 にする", async () => {
     const m = await meta("1");
-    expect(m.title).toBe("コロッケの展示室｜ホットスナック美術館");
+    expect(m.title).toBe("コロッケ・カツの展示室｜ホットスナック美術館");
     expect(m.alternates?.canonical).toBe("/rooms/1");
     await expect(meta("2")).rejects.toThrow(/404/);
   });
