@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { preload } from "react-dom";
 import JsonLd from "@/components/JsonLd";
 import WorkView from "@/components/WorkView";
-import { ownImage } from "@/lib/artwork";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/metadata";
 import { SITE_NAME, workImagePath, workPath } from "@/lib/share";
 import { tryLoadRooms } from "@/lib/works";
@@ -38,9 +37,8 @@ export default async function Page({ params }: Props) {
   const found = await findWork(params);
   if (!found) return <WorkView />;
   const { room, work, priceLabel } = found;
-  // 写真のある作品は、作品の一覧を待たずに写真を読み込み始める
-  const photo = ownImage(work.image);
-  if (photo) preload(photo, { as: "image", fetchPriority: "high" });
+  // 作品の一覧を待たずに、主役の画像を読み込み始める
+  if (work.image) preload(work.image, { as: "image", fetchPriority: "high" });
   return (
     <>
       <JsonLd

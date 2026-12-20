@@ -202,48 +202,6 @@ button:not(:disabled) {
     object-fit: contain;
   }
 
-  /* 写真のない作品の額の中身。台紙は部屋の壁の色、文字の大きさは額の幅に合わせる */
-  .work-card {
-    container-type: inline-size;
-    aspect-ratio: 4 / 3;
-    background: var(--mount, #873d32);
-    box-shadow: inset 0 5px 7px -2px rgb(0 0 0 / 0.38), inset 3px 0 5px -3px rgb(0 0 0 / 0.25);
-  }
-
-  .work-card__paper {
-    position: absolute;
-    inset: 5cqi;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 5cqi 5cqi 3.5cqi;
-    overflow: hidden;
-    color: var(--color-ink);
-    background: var(--color-paper);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
-    font-family: var(--font-mincho);
-    font-weight: 600;
-  }
-
-  .work-card__name {
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-
-  .work-card__facts {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-top: 2.5cqi;
-    border-top: 1px solid var(--color-line);
-    font-size: 5cqi;
-    line-height: 1.4;
-  }
-
-  .work-card__price {
-    font-size: 7cqi;
-  }
-
   /* 作品札。壁から少し浮いた厚紙 */
   .placard {
     position: relative;
