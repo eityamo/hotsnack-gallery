@@ -288,6 +288,11 @@ button:not(:disabled) {
     container-type: inline-size;
   }
 
+  /* 額の中心を同じ高さにそろえ、下に札の分 (8rem) を空ける */
+  .wall__inner .work {
+    margin-bottom: calc(var(--scene-height) * 0.17 + 8rem);
+  }
+
   .work--lead {
     width: min(80vw, 27rem, 56dvh);
   }
@@ -304,10 +309,13 @@ button:not(:disabled) {
     transform: translateY(-4px);
   }
 
+  /* 札は額の真下に中心をそろえる。高さが違っても額が動かないよう、配置から外す */
   .work__placard {
+    position: absolute;
+    top: calc(100% + 1.5rem);
+    left: 11%;
     width: 78%;
     min-height: 5.5rem;
-    margin: 1.5rem 0 0 auto;
     padding: 0.625rem 0.75rem;
   }
 
