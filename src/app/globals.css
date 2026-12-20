@@ -1,1105 +1,206 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0d0a05;
-  --foreground: #2e1f1f;
-  --color-brown: #2c281e;
-  --panel-bg: #1a1208;
-  --panel-text: #e8d5a0;
-  --panel-text-muted: #a08060;
-  --gold: #d4a017;
-  --gold-dim: rgba(180, 140, 50, 0.25);
+/* 配色: 白い壁・紙のキャプション・墨色の文字・赤（いいねと主要ボタンだけ） */
+@theme {
+  --color-wall: #f6f5ee;
+  --color-paper: #fffefb;
+  --color-ink: #26231e;
+  --color-muted: #676155;
+  --color-line: #dcd8cb;
+  --color-accent: #b3402a;
+  --color-accent-dark: #93321f;
+  --font-mincho:
+    "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP",
+    "Noto Serif CJK JP", serif;
+  --font-gothic:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium",
+    "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+
+html {
+  scroll-padding-top: 8rem;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-weight: bold;
+  background: var(--color-wall);
+  color: var(--color-ink);
+  font-family: var(--font-gothic);
+  line-height: 1.75;
+  line-break: strict;
 }
 
-/* ============================================================
-   PICTURE FRAME — museum-quality dark gilt ornate frame
-   Layer 1 frame-outline : 外枠モールディング（ダークウォルナット×金箔）
-   Layer 2 frame-inline  : 金箔フィレット（細い金帯）
-   Layer 3 frame-block   : ダークマット/マウント
-   Layer 4 frame-border  : アートウェル（内側ベベル）
-   ============================================================ */
-
-/* 外枠モールディング — 左上から光を受けた経年金箔加工 */
-.frame-outline {
-  width: 100%;
-  padding: 14px;
-  background:
-    /* 木目調の微細テクスチャ */
-    repeating-linear-gradient(
-      83deg,
-      transparent 0px,
-      transparent 8px,
-      rgba(0, 0, 0, 0.055) 8px,
-      rgba(0, 0, 0, 0.055) 9px,
-      transparent 9px,
-      transparent 18px,
-      rgba(255, 255, 255, 0.018) 18px,
-      rgba(255, 255, 255, 0.018) 19px
-    ),
-    /* メインの金箔グラデーション */
-    linear-gradient(
-      150deg,
-      #d4a838 0%,
-      #7a5215 7%,
-      #1c0e06 20%,
-      #0c0804 38%,
-      #180c05 54%,
-      #7a5215 70%,
-      #a07820 80%,
-      #7a5215 90%,
-      #2a1808 100%
-    );
-  box-shadow:
-    /* 壁からの投影 */
-    0 14px 52px rgba(0, 0, 0, 0.92),
-    0 4px 14px rgba(0, 0, 0, 0.7),
-    /* 上端・左端のハイライト（光源：左上） */
-    inset 0 2px 0 rgba(255, 218, 72, 0.68),
-    inset 2px 0 0 rgba(255, 205, 55, 0.42),
-    /* 下端・右端の影（モールディングの厚み） */
-    inset 0 -3px 0 rgba(0, 0, 0, 0.82),
-    inset -3px 0 0 rgba(0, 0, 0, 0.62),
-    /* 内側グルーブ（モールディング段差） */
-    inset 0 0 0 5px rgba(0, 0, 0, 0.42);
-}
-
-/* 金箔フィレット — フレームとマットの境目の細い金帯 */
-.frame-inline {
-  padding: 5px;
-  background: linear-gradient(
-    145deg,
-    #f2d462 0%,
-    #c09030 18%,
-    #8a6018 42%,
-    #c09030 68%,
-    #ecca52 86%,
-    #b08828 100%
-  );
-  box-shadow:
-    /* 左上ハイライト */
-    inset 0 1px 0 rgba(255, 252, 145, 0.78),
-    inset 1px 0 0 rgba(255, 244, 108, 0.52),
-    /* 右下シャドウ */
-    inset 0 -1px 0 rgba(0, 0, 0, 0.68),
-    inset -1px 0 0 rgba(0, 0, 0, 0.52);
-}
-
-/* ダークマット/マウント — 作品に落ち着いた余白を与える */
-.frame-block {
-  padding: 20px;
-  background: #13100c;
-  box-shadow:
-    inset 0 0 28px rgba(0, 0, 0, 0.72),
-    inset 0 5px 12px rgba(0, 0, 0, 0.58);
-}
-
-/* アートウェル — 作品を包む内側ベベル */
-.frame-border {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  box-shadow:
-    inset 0 0 0 1px rgba(180, 148, 52, 0.22),
-    inset 3px 3px 10px rgba(0, 0, 0, 0.52),
-    inset -1px -1px 4px rgba(0, 0, 0, 0.32);
-}
-
-/* Divider */
-.divider {
-  border: none;
-  height: 50px;
-  width: 90%;
-  margin: -50px auto 10px;
-  border-bottom: 1px solid #1f1209;
-  box-shadow: 0 10px 10px -10px #333;
-}
-
-/* Medal frames */
-.medal-frame {
-  position: relative;
-  padding: 1rem;
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.1);
-  font-family: "Hiragino Mincho Pro", serif;
-}
-
-.medal-frame::before,
-.medal-frame::after {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  content: "";
-}
-
-.medal-frame::before {
-  top: 0;
-}
-
-.medal-frame::after {
-  bottom: 0;
-}
-
-.medal-gold::before,
-.medal-gold::after {
-  background-image: linear-gradient(
-    135deg,
-    #704308 0%,
-    #ffce08 40%,
-    #e1ce08 60%,
-    #704308 100%
-  );
-}
-
-.medal-silver::before,
-.medal-silver::after {
-  background-image: linear-gradient(
-    135deg,
-    #757575 0%,
-    #d8dcdc 40%,
-    #d8dcdc 60%,
-    #757575 100%
-  );
-}
-
-.medal-copper::before,
-.medal-copper::after {
-  background-image: linear-gradient(
-    135deg,
-    #8c4019 0%,
-    #dab8a5 40%,
-    #dab8a5 60%,
-    #8c4019 100%
-  );
-}
-
-/* Name plate gradients */
-.plate-gold {
-  background: linear-gradient(
-    45deg,
-    #b67b03 0%,
-    #daaf08 45%,
-    #fee9a0 70%,
-    #daaf08 85%,
-    #b67b03 90% 100%
-  );
-}
-
-.plate-silver {
-  background: linear-gradient(
-    45deg,
-    #757575 0%,
-    #9e9e9e 45%,
-    #e8e8e8 70%,
-    #9e9e9e 85%,
-    #757575 90% 100%
-  );
-}
-
-.plate-copper {
-  background: linear-gradient(
-    45deg,
-    #6c2e16 0%,
-    #97461a 45%,
-    #efdbcd 70%,
-    #97461a 85%,
-    #6c2e16 90% 100%
-  );
-}
-
-/* Horizontal rule for name plates */
-.hr-plate {
-  border: none;
-  width: 90%;
-  height: 50px;
-  border-bottom: 1px solid #1f1209;
-  margin: -50px auto 0px;
-}
-
-/* Fade transition */
-.fade-enter {
-  opacity: 0;
-  transform: translateX(15px);
-}
-
-.fade-active {
-  transition: all 0.5s ease;
-}
-
-/* ================================================================
-   GALLERY ROOM BACKGROUND — fixed behind all content
-================================================================ */
-
-/* Fixed room: dark space with 3D checkerboard floor */
-.grb {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: #0d0a05;
-  overflow: hidden;
-}
-
-/* Ceiling gradient */
-.grb__ceiling {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 45%;
-  background: linear-gradient(to bottom, #050301 0%, #0d0a05 100%);
-}
-
-/* Gallery track lighting rail at ceiling base */
-.grb__ceiling::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(180, 140, 50, 0.4) 25%,
-    rgba(220, 175, 65, 0.6) 50%,
-    rgba(180, 140, 50, 0.4) 75%,
-    transparent
-  );
-}
-
-/* Floor perspective container — sits above bottom nav */
-.grb__floor-wrap {
-  position: absolute;
-  bottom: 70px;
-  left: 0;
-  right: 0;
-  height: 44%;
-  overflow: hidden;
-  perspective: 300px;
-}
-
-/* 3D checkerboard floor */
-.grb__floor {
-  position: absolute;
-  bottom: 0;
-  left: -65%;
-  width: 230%;
-  height: 270%;
-  background-image:
-    linear-gradient(45deg, #080503 25%, transparent 25%),
-    linear-gradient(-45deg, #080503 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #080503 75%),
-    linear-gradient(-45deg, transparent 75%, #080503 75%);
-  background-size: 56px 56px;
-  background-position: 0 0, 0 28px, 28px -28px, -28px 0px;
-  background-color: #a07030;
-  transform: rotateX(70deg);
-  transform-origin: center bottom;
-}
-
-/* Warm gallery spotlight on floor */
-.grb__spotlight {
-  position: absolute;
-  bottom: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 65%;
-  height: 40%;
-  background: radial-gradient(
-    ellipse at 50% 100%,
-    rgba(255, 215, 100, 0.12) 0%,
-    rgba(255, 190, 60, 0.05) 45%,
-    transparent 70%
-  );
-  animation: grb-spot 4.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes grb-spot {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-
-/* Side vignettes (visible on wider viewports) */
-.grb__vignette-l {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 36px;
-  height: 100%;
-  background: linear-gradient(to right, rgba(0,0,0,0.45), transparent);
-}
-
-.grb__vignette-r {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 36px;
-  height: 100%;
-  background: linear-gradient(to left, rgba(0,0,0,0.45), transparent);
-}
-
-/* ================================================================
-   GALLERY LAYOUT — spatial content panels
-================================================================ */
-
-/* Page wrapper: transparent so gallery room shows through */
-.gallery-page {
-  position: relative;
-  z-index: 2;
-  padding-bottom: 96px;
-}
-
-/* Content panel: dark exhibit card floating on gallery wall */
-.gallery-panel {
-  background: var(--panel-bg);
-  color: var(--panel-text);
-  position: relative;
-  z-index: 2;
-  padding: 16px;
-  border-top: 1px solid rgba(180, 140, 50, 0.25);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.5);
-  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.28);
-}
-
-/* Dark gap between panels — gallery room floor/wall shows through */
-.gallery-gap {
-  height: 20px;
-  position: relative;
-  z-index: 2;
-}
-
-/* Header: dark gallery theme */
-.gallery-header {
-  background: #0d0a05;
-  border-bottom: 1px solid var(--gold-dim);
-  position: relative;
-  z-index: 10;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
-}
-
-/* Bottom nav: dark gallery theme */
-.gallery-bottom-nav {
-  background: #0d0a05 !important;
-  border-top: 1px solid var(--gold-dim) !important;
-  color: #c8a870;
-}
-
-.gallery-bottom-nav button,
-.gallery-bottom-nav a {
-  color: #c8a870;
-  transition: color 0.2s ease;
-}
-
-.gallery-bottom-nav button:hover,
-.gallery-bottom-nav button:active,
-.gallery-bottom-nav a:hover {
-  color: #ffce08;
-}
-
-/* prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  .grb__spotlight {
-    animation: none;
-    opacity: 0.7;
-  }
-}
-
-/* Desktop: wider vignettes + larger floor tiles for wider viewport */
-@media (min-width: 768px) {
-  .grb__vignette-l,
-  .grb__vignette-r {
-    width: 180px;
-  }
-
-  .grb__floor {
-    background-size: 80px 80px;
-    background-position: 0 0, 0 40px, 40px -40px, -40px 0px;
-  }
-
-  .grb__spotlight {
-    width: 45%;
-  }
-}
-
-/* ================================================================
-   GALLERY ENTRANCE — leaning paintings at room entrance
-================================================================ */
-
-/* Transparent strip — dark room visible through the center */
-.gallery-entrance {
-  height: 140px;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 0 10px 18px;
-  pointer-events: none;
-}
-
-/* Left/right painting group */
-.glp-group {
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-}
-
-.glp-group--left {
-  margin-left: -6px;
-  gap: -8px; /* overlap */
-}
-
-.glp-group--left > .glp:last-child {
-  margin-left: -10px;
-}
-
-.glp-group--right {
-  margin-right: -6px;
-}
-
-.glp-group--right > .glp:last-child {
-  margin-left: -8px;
-}
-
-/* Single painting */
-.glp {
-  position: relative;
-}
-
-/* Bottom shadow — painting rests on gallery floor */
-.glp::after {
-  content: '';
-  position: absolute;
-  bottom: -6px;
-  left: 10%;
-  width: 80%;
-  height: 6px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.55) 0%, transparent 75%);
-  pointer-events: none;
-}
-
-/* Outer wooden frame */
-.glp__outer {
-  background: linear-gradient(
-    150deg,
-    #3d2510 0%,
-    #1e0f04 35%,
-    #2d1b0a 65%,
-    #1e0f04 100%
-  );
-  padding: 4px;
-  box-shadow:
-    0 0 0 1px rgba(212, 160, 23, 0.55),
-    0 0 0 2px rgba(10, 5, 1, 0.9),
-    0 0 0 3px rgba(180, 130, 40, 0.3),
-    5px 10px 18px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 200, 80, 0.1);
-}
-
-/* Mat/mount */
-.glp__mat {
-  background: #e8e0d2;
-  padding: 3px;
-}
-
-/* Canvas base */
-.glp__canvas {
-  width: 100%;
-  display: block;
-}
-
-/* Burnt sienna landscape */
-.glp__canvas--burnt {
-  background:
-    radial-gradient(ellipse at 25% 60%, rgba(255, 160, 40, 0.6) 0%, transparent 55%),
-    radial-gradient(ellipse at 75% 30%, rgba(200, 80, 20, 0.4) 0%, transparent 40%),
-    linear-gradient(180deg,
-      #2a0e04 0%,
-      #8b3a10 25%,
-      #c55a1e 45%,
-      #e07830 55%,
-      #7a3010 75%,
-      #3a1408 100%
-    );
-}
-
-/* Golden ochre abstract */
-.glp__canvas--ochre {
-  background:
-    radial-gradient(ellipse at 40% 35%, rgba(255, 220, 80, 0.55) 0%, transparent 45%),
-    radial-gradient(ellipse at 70% 70%, rgba(180, 100, 10, 0.5) 0%, transparent 50%),
-    linear-gradient(170deg,
-      #1a0c02 0%,
-      #6b4010 20%,
-      #b8780a 40%,
-      #d4a020 55%,
-      #8a5008 75%,
-      #2a1404 100%
-    );
-}
-
-/* Cool slate seascape */
-.glp__canvas--slate {
-  background:
-    radial-gradient(ellipse at 60% 40%, rgba(120, 180, 240, 0.4) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 70%, rgba(60, 120, 160, 0.5) 0%, transparent 40%),
-    linear-gradient(170deg,
-      #060e18 0%,
-      #0f2a3e 20%,
-      #1e4a68 40%,
-      #2a6080 55%,
-      #143040 75%,
-      #060e18 100%
-    );
-}
-
-/* Raw umber dark study */
-.glp__canvas--umber {
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(160, 100, 40, 0.5) 0%, transparent 55%),
-    linear-gradient(160deg,
-      #0e0804 0%,
-      #3a2010 25%,
-      #5a3418 45%,
-      #7a4820 60%,
-      #3a2010 80%,
-      #0e0804 100%
-    );
-}
-
-/* ================================================================
-   MUSEUM ENTRANCE — full-screen overlay on first visit
-================================================================ */
-.museum-entrance {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  overflow: hidden;
-  background: #0d0a05;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 80px 0 80px;
+button:not(:disabled) {
   cursor: pointer;
-  animation: museum-entrance-appear 0.45s ease both, museum-entrance-zoom 3.5s ease both;
 }
 
-@keyframes museum-entrance-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
-@keyframes museum-entrance-zoom {
-  from { transform: scale(1.05); }
-  to { transform: scale(1); }
+/* Tailwind のユーティリティで上書きできるよう components レイヤーに置く */
+@layer components {
+  /* 額縁: 細い墨色の枠と白いマット。作品の縦横比が違っても大きさがそろう */
+  .frame {
+    background: var(--color-paper);
+    border: 6px solid #37322a;
+    padding: 8%;
+    box-shadow:
+      inset 0 2px 5px rgb(38 35 30 / 0.22),
+      0 2px 3px rgb(38 35 30 / 0.16),
+      0 14px 26px -10px rgb(38 35 30 / 0.32);
+  }
+
+  .frame--small {
+    border-width: 4px;
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+  }
+
+  /* ボタン */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    white-space: nowrap;
+    padding: 0.5rem 1.5rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  .btn--primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .btn--primary:hover:not(:disabled) {
+    background: var(--color-accent-dark);
+    border-color: var(--color-accent-dark);
+    color: #fff;
+  }
+
+  /* モーダル */
+  .modal {
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-wall);
+    color: var(--color-ink);
+    border-radius: 6px;
+    box-shadow: 0 24px 60px rgb(38 35 30 / 0.35);
+  }
+
+  .modal::backdrop {
+    background: rgb(38 35 30 / 0.6);
+  }
 }
 
-/* Warm golden glow revealed as doors open */
-.museum-entrance__glow {
+/* 規約類の本文 */
+.prose-legal h3 {
+  margin-top: 1.75rem;
+  font-weight: 700;
+}
+
+.prose-legal p,
+.prose-legal li {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.9;
+}
+
+.prose-legal ul {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+/* 入口: 白い扉が左右に開く */
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  overflow: hidden;
+}
+
+.entrance--pending {
+  background: var(--color-wall);
+}
+
+.entrance__door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--color-paper);
+  transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.entrance__door--left {
+  left: 0;
+  border-right: 1px solid var(--color-line);
+}
+
+.entrance__door--right {
+  right: 0;
+}
+
+.entrance__title {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    ellipse 75% 55% at 50% 55%,
-    rgba(212, 160, 23, 0.3) 0%,
-    rgba(160, 90, 10, 0.12) 50%,
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.5s ease 0.15s;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.museum-entrance--opening .museum-entrance__glow {
-  opacity: 1;
-}
-
-/* Rush through the doorway as it opens */
-.museum-entrance--opening {
-  animation: museum-enter-rush 1.05s cubic-bezier(0.35, 0, 0.85, 1) forwards !important;
-}
-
-@keyframes museum-enter-rush {
-  0%   { transform: scale(1);    opacity: 1; }
-  50%  { transform: scale(1.12); opacity: 1; }
-  100% { transform: scale(1.65); opacity: 0; }
-}
-
-/* Light seeping through the center door crack */
-.museum-entrance__crack {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 2px;
-  height: 100%;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(212, 160, 23, 0.15) 12%,
-    rgba(255, 220, 80, 0.45) 40%,
-    rgba(255, 230, 100, 0.55) 50%,
-    rgba(255, 220, 80, 0.45) 60%,
-    rgba(212, 160, 23, 0.15) 88%,
-    transparent 100%
-  );
-  animation: crack-pulse 3s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 6;
-}
-
-@keyframes crack-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
-}
-
-/* --- Nameplate sign --- */
-.museum-entrance__sign {
-  position: relative;
-  z-index: 10;
-  text-align: center;
-  opacity: 0;
-  transform: translateY(-14px);
-  animation: sign-fadein 0.7s ease-out 0.25s forwards;
-}
-
-@keyframes sign-fadein {
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.museum-sign {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 18px 30px 14px;
-  background: linear-gradient(160deg, #1e1005 0%, #2e1c0b 50%, #1e1005 100%);
-  border: 1px solid rgba(212, 160, 23, 0.55);
-  box-shadow:
-    0 0 0 3px rgba(0, 0, 0, 0.6),
-    0 0 0 4px rgba(212, 160, 23, 0.18),
-    0 10px 36px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    inset 0 0 18px rgba(0, 0, 0, 0.35);
+  justify-content: center;
+  transition: opacity 0.25s;
 }
 
-.museum-sign__main {
-  color: #e8d5a0;
-  font-family: 'Hiragino Mincho Pro', 'Yu Mincho', 'Noto Serif JP', 'Georgia', serif;
-  font-size: 1.2rem;
-  font-weight: bold;
-  letter-spacing: 0.32em;
-  line-height: 1.5;
-  text-shadow:
-    0 0 16px rgba(212, 160, 23, 0.4),
-    0 1px 3px rgba(0, 0, 0, 0.9);
-}
-
-.museum-sign__main--lg {
-  font-size: 1.8rem;
-  letter-spacing: 0.28em;
-}
-
-.museum-sign__rule {
-  width: 72%;
-  height: 1px;
-  margin: 6px 0;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(212, 160, 23, 0.7),
-    transparent
-  );
-}
-
-.museum-sign__en {
-  color: rgba(212, 160, 23, 0.65);
-  font-size: 0.58rem;
-  letter-spacing: 0.38em;
-  font-family: var(--font-lusitana), 'Georgia', serif;
-  text-transform: uppercase;
-}
-
-/* --- Doors --- */
-.museum-door {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: 50%;
-  background:
-    /* Vertical wood grain lines */
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 15px,
-      rgba(255, 255, 255, 0.014) 15px,
-      rgba(255, 255, 255, 0.014) 16px,
-      transparent 16px,
-      transparent 31px,
-      rgba(0, 0, 0, 0.038) 31px,
-      rgba(0, 0, 0, 0.038) 32px
-    ),
-    /* Horizontal grain rhythm */
-    repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 88px,
-      rgba(0, 0, 0, 0.022) 88px,
-      rgba(0, 0, 0, 0.022) 89px
-    ),
-    /* Base wood tone */
-    linear-gradient(
-      175deg,
-      #2e1c0a 0%,
-      #1a0d05 18%,
-      #241508 36%,
-      #1a0d05 54%,
-      #241508 72%,
-      #1a0d05 88%,
-      #2e1c0a 100%
-    );
-  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
-  will-change: transform;
-}
-
-.museum-door--left {
-  left: 0;
-  border-right: 1px solid rgba(212, 160, 23, 0.42);
-  box-shadow:
-    inset 0 0 0 10px rgba(10, 5, 1, 0.92),
-    inset 0 0 0 12px rgba(212, 160, 23, 0.3),
-    inset 0 0 0 20px rgba(10, 5, 1, 0.75),
-    inset 0 0 0 22px rgba(212, 160, 23, 0.16),
-    8px 0 28px rgba(0, 0, 0, 0.65);
-}
-
-.museum-door--right {
-  right: 0;
-  border-left: 1px solid rgba(212, 160, 23, 0.42);
-  box-shadow:
-    inset 0 0 0 10px rgba(10, 5, 1, 0.92),
-    inset 0 0 0 12px rgba(212, 160, 23, 0.3),
-    inset 0 0 0 20px rgba(10, 5, 1, 0.75),
-    inset 0 0 0 22px rgba(212, 160, 23, 0.16),
-    -8px 0 28px rgba(0, 0, 0, 0.65);
-}
-
-.museum-door--left.museum-door--open {
+.entrance--opening .entrance__door--left {
   transform: translateX(-100%);
 }
 
-.museum-door--right.museum-door--open {
+.entrance--opening .entrance__door--right {
   transform: translateX(100%);
 }
 
-/* Door inner decorative panels */
-.museum-door__frame {
-  position: absolute;
-  inset: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.museum-door__panel {
-  border: 1px solid rgba(212, 160, 23, 0.2);
-  background: rgba(0, 0, 0, 0.2);
-  box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.55),
-    0 1px 0 rgba(255, 255, 255, 0.03);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.museum-door__panel--top {
-  flex: 1.5;
-}
-
-.museum-door__panel--bottom {
-  flex: 0.65;
-}
-
-/* Diamond ornament centered in upper panel */
-.museum-door__diamond {
-  width: 22px;
-  height: 22px;
-  background: rgba(212, 160, 23, 0.08);
-  border: 1px solid rgba(212, 160, 23, 0.32);
-  transform: rotate(45deg);
-  box-shadow:
-    0 0 10px rgba(212, 160, 23, 0.12),
-    inset 0 0 5px rgba(0, 0, 0, 0.5);
-}
-
-/* Door handles */
-.museum-door__handle {
-  position: absolute;
-  top: 50%;
-  width: 7px;
-  height: 38px;
-  border-radius: 3.5px;
-  transform: translateY(-50%);
-  background: linear-gradient(
-    to right,
-    #5a3205,
-    #bf890e 28%,
-    #ffce08 50%,
-    #bf890e 72%,
-    #5a3205
-  );
-  box-shadow:
-    0 0 10px rgba(212, 160, 23, 0.32),
-    0 2px 6px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.museum-door__handle--right {
-  right: 22px;
-}
-
-.museum-door__handle--left {
-  left: 22px;
-}
-
-/* --- Enter button --- */
-.museum-enter-btn {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 15px 52px 12px;
-  border: none;
-  cursor: pointer;
-  background: linear-gradient(
-    135deg,
-    #6a3c06 0%,
-    #b7860d 30%,
-    #ffce08 50%,
-    #b7860d 70%,
-    #6a3c06 100%
-  );
+.entrance--opening .entrance__title {
   opacity: 0;
-  transform: translateY(14px);
-  animation:
-    btn-fadein 0.7s ease-out 0.55s forwards,
-    btn-glow 2.8s ease-in-out 1.4s infinite;
-  transition: box-shadow 0.2s ease;
-  box-shadow:
-    0 0 22px rgba(212, 160, 23, 0.3),
-    0 4px 14px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-@keyframes btn-fadein {
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes btn-glow {
-  0%, 100% {
-    box-shadow:
-      0 0 22px rgba(212, 160, 23, 0.3),
-      0 4px 14px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-  50% {
-    box-shadow:
-      0 0 42px rgba(212, 160, 23, 0.6),
-      0 4px 14px rgba(0, 0, 0, 0.6),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  }
-}
-
-.museum-enter-btn:not([disabled]):hover {
-  box-shadow:
-    0 0 38px rgba(212, 160, 23, 0.55),
-    0 6px 18px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-
-.museum-enter-btn:not([disabled]):active {
-  transform: scale(0.97);
-}
-
-.museum-enter-btn__ja {
-  color: #1a0d05;
-  font-family: 'Hiragino Mincho Pro', 'Yu Mincho', 'Noto Serif JP', serif;
-  font-size: 1.05rem;
-  font-weight: bold;
-  letter-spacing: 0.4em;
-  display: block;
-}
-
-.museum-enter-btn__en {
-  color: rgba(26, 13, 5, 0.52);
-  font-family: var(--font-lusitana), serif;
-  font-size: 0.54rem;
-  letter-spacing: 0.22em;
-  display: block;
-}
-
-/* Prefers-reduced-motion: skip all animations */
 @media (prefers-reduced-motion: reduce) {
-  .museum-entrance,
-  .museum-entrance--opening {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
-  }
-  .museum-door {
-    transition: transform 0.01ms;
-  }
-  .museum-entrance__glow {
-    transition: none;
-  }
-  .museum-entrance__crack {
-    animation: none;
-    opacity: 0.6;
-  }
-  .museum-entrance__sign {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  .museum-entrance__timer {
-    display: none;
-  }
-  .museum-entrance__skip {
-    animation: none;
-    opacity: 1;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
-
-/* Timer bar — fills left-to-right over 2.2s */
-.museum-entrance__timer {
-  position: absolute;
-  bottom: 52px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100px;
-  height: 2px;
-  background: rgba(180, 140, 50, 0.2);
-  border-radius: 1px;
-  overflow: hidden;
-  z-index: 10;
-  pointer-events: none;
-}
-
-.museum-entrance__timer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #d4a017, #ffce08);
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: museum-timer-fill 2.2s linear forwards;
-}
-
-@keyframes museum-timer-fill {
-  to { transform: scaleX(1); }
-}
-
-/* Skip hint */
-.museum-entrance__skip {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.62rem;
-  color: rgba(212, 160, 23, 0.45);
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  z-index: 10;
-  pointer-events: none;
-  animation: btn-fadein 0.8s ease 0.6s both;
-}
-
-/* ================================================================
-   MUSEUM TITLE ART — タイトルを額縁内の展示作品として表現
-================================================================ */
-.museum-title-art {
-  position: relative;
-  background:
-    radial-gradient(ellipse at 50% 55%, rgba(180, 120, 20, 0.14) 0%, transparent 68%),
-    linear-gradient(160deg, #0c0905 0%, #1a1208 45%, #110e07 100%);
-  padding: 36px 28px 32px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-/* 四隅の装飾コーナー */
-.museum-title-art__corner {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: rgba(212, 160, 23, 0.45);
-  border-style: solid;
-}
-.museum-title-art__corner--tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
-.museum-title-art__corner--tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
-.museum-title-art__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
-.museum-title-art__corner--br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
-
-.museum-title-art__welcome {
-  color: rgba(212, 160, 23, 0.55);
-  font-size: 0.62rem;
-  letter-spacing: 0.5em;
-  font-family: 'Hiragino Mincho Pro', 'Yu Mincho', 'Noto Serif JP', serif;
-  margin-bottom: 4px;
-}
-
-.museum-title-art__name {
-  color: #dfc896;
-  font-size: 1.25rem;
-  font-weight: bold;
-  letter-spacing: 0.28em;
-  font-family: 'Hiragino Mincho Pro', 'Yu Mincho', 'Noto Serif JP', serif;
-  line-height: 1.5;
-  text-shadow:
-    0 0 22px rgba(212, 160, 23, 0.38),
-    0 1px 4px rgba(0, 0, 0, 0.85);
-}
-
-.museum-title-art__name--lg {
-  font-size: 2.4rem;
-  letter-spacing: 0.22em;
-  color: #f0e2b8;
-  text-shadow:
-    0 0 36px rgba(212, 160, 23, 0.55),
-    0 0 12px rgba(212, 160, 23, 0.25),
-    0 2px 8px rgba(0, 0, 0, 0.95);
-}
-
-.museum-title-art__rule {
-  width: 55%;
-  height: 1px;
-  margin: 10px 0 8px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(212, 160, 23, 0.65) 30%,
-    rgba(255, 206, 8, 0.85) 50%,
-    rgba(212, 160, 23, 0.65) 70%,
-    transparent
-  );
-}
-
-.museum-title-art__en {
-  color: rgba(212, 160, 23, 0.5);
-  font-size: 0.56rem;
-  letter-spacing: 0.42em;
-  font-family: var(--font-lusitana), 'Georgia', serif;
-}
-

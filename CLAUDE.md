@@ -33,7 +33,7 @@ src/
 ├── app/
 │   ├── layout.tsx              # ルートレイアウト (ヘッダー + BottomNavigation)
 │   ├── page.tsx                # トップページ (Client Component)
-│   ├── globals.css             # カスタムCSS (額縁, メダル等)
+│   ├── globals.css             # 配色, 額縁, ボタン, モーダル, 入口の演出
 │   ├── hotsnack/[item_uuid]/   # 商品詳細ページ (Client Component)
 │   ├── categories/             # ランキングページ (Client Component)
 │   └── api/v1/                 # API Routes
@@ -43,12 +43,14 @@ src/
 │           ├── route.ts        # GET: 1件取得
 │           ├── like/route.ts   # PUT: いいね+1
 │           └── dislike/route.ts # PUT: 微妙+1
-├── components/                 # UIコンポーネント (9個)
+├── components/                 # UIコンポーネント
 ├── db/
 │   ├── schema.ts               # Drizzle ORMスキーマ定義
 │   └── index.ts                # DB接続ヘルパー
 └── lib/
-    └── db.ts                   # D1接続 (getCloudflareContext経由)
+    ├── db.ts                   # D1接続 (getCloudflareContext経由)
+    ├── client-api.ts           # 画面から API を呼ぶ関数
+    └── ranking.ts              # ジャンル分けと順位
 
 seed/
 ├── hotsnack.csv                # マスターデータ (118件)
@@ -90,6 +92,7 @@ scripts/scrape/
 - ローカルD1は `initOpenNextCloudflareForDev()` で自動バインドされる (`next.config.ts`)
 - API Routes で D1 にアクセスする際は `const db = await getD1Db()` を使用
 - ページは全て Client Component (`"use client"`)
-- モバイルファースト設計: max-width 375px
-- 背景色: `#f6f5ee`
-- フォント: Lusitana (Google Fonts)
+- モバイルファースト設計: 375px 幅を基準に、768px 以上で PC 向けの配置にする (本文の最大幅は 1152px)
+- デザインは「明るい美術館」: 白い壁 `#f6f5ee`、細い額縁、白いキャプション。赤はいいねと主要ボタンだけに使う。色は `globals.css` の `@theme` に定義
+- フォント: ロゴは Lusitana (Google Fonts)、見出しは明朝 (`font-mincho`)、本文はゴシック
+- 作品の表示は `HotsnackDetail` に集約 (詳細ページとモーダルで共用)。投票後は API が返す保存後の作品で画面を更新する

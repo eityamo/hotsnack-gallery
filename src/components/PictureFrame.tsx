@@ -1,19 +1,13 @@
 interface PictureFrameProps {
-  children: React.ReactNode;
-  className?: string;
+  src: string;
+  alt: string;
+  small?: boolean;
 }
 
-export default function PictureFrame({
-  children,
-  className = "",
-}: PictureFrameProps) {
+export default function PictureFrame({ src, alt, small = false }: PictureFrameProps) {
   return (
-    <div className={`frame-outline ${className}`}>
-      <div className="frame-inline">
-        <div className="frame-block">
-          <div className="frame-border">{children}</div>
-        </div>
-      </div>
+    <div className={small ? "frame frame--small" : "frame"}>
+      <img src={src} alt={alt} loading={small ? "lazy" : undefined} />
     </div>
   );
 }

@@ -1,220 +1,88 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import type { Hotsnack } from "@/db/schema";
-import PictureFrame from "@/components/PictureFrame";
-import MedalFrame from "@/components/MedalFrame";
+import { useEffect, useMemo, useState } from "react";
 import HotsnackDetailModal from "@/components/HotsnackDetailModal";
+import Icon from "@/components/Icon";
+import PictureFrame from "@/components/PictureFrame";
+import type { Hotsnack } from "@/db/schema";
+import { fetchHotsnacks } from "@/lib/client-api";
+import { groupByGenre, rankOf } from "@/lib/ranking";
 
 export default function CategoriesPage() {
-  const [hotsnacks, setHotsnacks] = useState<Hotsnack[]>([]);
-  const [genreList, setGenreList] = useState<string[]>([]);
-  const [modalHotsnack, setModalHotsnack] = useState<Hotsnack | null>(null);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [hotsnacks, setHotsnacks] = useState<Hotsnack[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchHotsnacks = async () => {
-      try {
-        const res = await fetch("/api/v1/hotsnacks");
-        if (!res.ok) return;
-        const data: Hotsnack[] = await res.json();
-        const genres = [...new Set(data.map((h) => h.genre).filter(Boolean))] as string[];
-        setGenreList(genres);
-        setHotsnacks(data);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchHotsnacks();
+    fetchHotsnacks()
+      .then(setHotsnacks)
+      .catch(() => setFailed(true));
   }, []);
 
-  const getByGenre = (genre: string) =>
-    hotsnacks.filter((h) => h.genre === genre);
+  const groups = useMemo(() => groupByGenre(hotsnacks ?? []), [hotsnacks]);
+  const selected = hotsnacks?.find((h) => h.item_uuid === selectedUuid);
 
-  const openModal = (hotsnack: Hotsnack) => {
-    setModalHotsnack(hotsnack);
-    setModalVisible(true);
-  };
+  // 一覧の元データを更新するので、票数も順位もその場で変わる
+  const applyChange = (changed: Hotsnack) =>
+    setHotsnacks((list) => list?.map((h) => (h.item_uuid === changed.item_uuid ? changed : h)) ?? null);
 
   return (
-    <div className="gallery-page">
-      {genreList.map((genre, i) => (
-        <div key={genre}>
-          {i > 0 && <div className="gallery-gap" />}
-          <div className="gallery-panel py-3 px-0">
-            <h2
-              className="text-center text-xl my-2"
-              style={{ fontFamily: '"Hiragino Mincho Pro", serif' }}
+    <>
+      <h1 className="font-mincho text-3xl font-semibold md:text-4xl">ランキング</h1>
+      <p className="mt-2 text-[0.9375rem] text-muted">ジャンルごとに、いいねの多い順で展示しています。</p>
+
+      {failed && <p className="py-20 text-center">作品を読み込めませんでした。ページを再読み込みしてください。</p>}
+      {!failed && !hotsnacks && <p className="py-20 text-center text-muted">展示を準備しています…</p>}
+
+      {groups.length > 0 && (
+        <nav
+          aria-label="ジャンル"
+          className="sticky top-14 z-30 -mx-5 mt-6 flex gap-2 overflow-x-auto border-b border-line bg-wall px-5 py-2 md:static md:mx-0 md:flex-wrap md:px-0 md:pb-5"
+        >
+          {groups.map(({ genre }, i) => (
+            <a
+              key={genre}
+              href={`#genre-${i}`}
+              className="inline-flex min-h-11 shrink-0 items-center rounded border border-line bg-paper px-3 text-sm hover:border-accent hover:text-accent"
             >
-              〜{genre}展〜
-            </h2>
-            <div className="md:hidden">
-              <Carousel items={getByGenre(genre)} onItemClick={openModal} />
-            </div>
-            <div className="hidden md:block">
-              <GalleryGrid items={getByGenre(genre)} onItemClick={openModal} />
-            </div>
-          </div>
-        </div>
+              {genre}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      {groups.map(({ genre, items }, i) => (
+        <section key={genre} id={`genre-${i}`} className="pt-10 md:pt-14">
+          <h2 className="font-mincho text-xl font-semibold md:text-2xl">
+            {genre}展<span className="ml-3 font-gothic text-sm font-normal text-muted">{items.length}点</span>
+          </h2>
+          <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-7">
+            {items.map((h) => {
+              const rank = rankOf(h, items);
+              return (
+                <li key={h.item_uuid}>
+                  <button onClick={() => setSelectedUuid(h.item_uuid)} className="group block w-full text-left">
+                    <PictureFrame src={h.image} alt="" small />
+                    <span className="mt-4 block text-sm font-semibold leading-snug group-hover:text-accent">{h.name}</span>
+                    <span className="mt-0.5 block text-xs text-muted">{h.store}</span>
+                    <span className="mt-1.5 flex items-center gap-3 text-sm">
+                      <span className="inline-flex items-center gap-1 tabular-nums" aria-label={`いいね ${h.like_count}`} data-testid={`likes-${h.item_uuid}`}>
+                        <Icon name="like" className="h-4 w-4 text-accent" />
+                        {h.like_count.toLocaleString()}
+                      </span>
+                      {rank && <span className="font-semibold text-accent">{rank}位</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
 
-      <HotsnackDetailModal
-        isVisible={modalVisible}
-        hotsnack={modalHotsnack}
-        onClose={() => {
-          setModalVisible(false);
-          setModalHotsnack(null);
-        }}
-      />
-    </div>
-  );
-}
-
-function Carousel({
-  items,
-  onItemClick,
-}: {
-  items: Hotsnack[];
-  onItemClick: (h: Hotsnack) => void;
-}) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
-
-  const goNext = () => {
-    setCurrentIndex((prev) => (prev < items.length - 1 ? prev + 1 : prev));
-  };
-
-  const goPrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : prev));
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.targetTouches[0].clientX;
-  };
-
-  const handleTouchEnd = () => {
-    const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) goNext();
-      else goPrev();
-    }
-  };
-
-  if (items.length === 0) return null;
-  const hotsnack = items[currentIndex];
-  const rank = currentIndex;
-
-  const plateClass =
-    rank === 0 ? "plate-gold" : rank === 1 ? "plate-silver" : rank === 2 ? "plate-copper" : "";
-
-  return (
-    <div
-      className="relative"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
-      {/* Navigation arrows */}
-      <div className="flex justify-between absolute top-1/2 -translate-y-1/2 w-full z-10 px-1">
-        <button
-          onClick={goPrev}
-          className={`p-2 bg-[#1a1208]/90 border border-[rgba(212,160,23,0.35)] text-[#d4a017] rounded-full shadow ${currentIndex === 0 ? "invisible" : ""}`}
-        >
-          ◀
-        </button>
-        <button
-          onClick={goNext}
-          className={`p-2 bg-white/80 rounded-full shadow ${currentIndex === items.length - 1 ? "invisible" : ""}`}
-        >
-          ▶
-        </button>
-      </div>
-
-      <div
-        className="pt-2 cursor-pointer"
-        onClick={() => onItemClick(hotsnack)}
-      >
-        {/* Medal label */}
-        <MedalFrame rank={rank}>
-          {currentIndex + 1}番人気の美術品
-        </MedalFrame>
-
-        {/* Picture */}
-        <div className="mx-8 mt-6">
-          <PictureFrame>
-
-            <img
-              src={hotsnack.image}
-              alt={hotsnack.name}
-              className="w-full h-auto"
-            />
-          </PictureFrame>
-
-          {/* Name plate */}
-          <div className={`mx-2 mt-10 shadow-lg ${plateClass}`}>
-            <div className="text-center text-xs font-bold pt-2 pb-0 whitespace-pre-line text-[#2c281e]">
-              {hotsnack.name}
-            </div>
-            <hr className="hr-plate" />
-            <div className="text-center text-xs font-bold pt-2 pb-2 font-[family-name:var(--font-lusitana)] text-[#2c281e]">
-              {hotsnack.store}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Pagination indicator */}
-      <div className="text-center text-xs text-[#a08060] mt-2">
-        {currentIndex + 1} / {items.length}
-      </div>
-    </div>
-  );
-}
-
-function GalleryGrid({
-  items,
-  onItemClick,
-}: {
-  items: Hotsnack[];
-  onItemClick: (h: Hotsnack) => void;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <div className="overflow-x-auto">
-      <div className="flex gap-5 px-6 pb-4 min-w-max">
-        {items.map((hotsnack, index) => {
-          const plateClass =
-            index === 0 ? "plate-gold" : index === 1 ? "plate-silver" : index === 2 ? "plate-copper" : "";
-          return (
-            <div
-              key={hotsnack.item_uuid}
-              className="w-36 flex-shrink-0 cursor-pointer"
-              onClick={() => onItemClick(hotsnack)}
-            >
-              <MedalFrame rank={index}>{index + 1}番人気</MedalFrame>
-              <div className="mt-2 px-1">
-                <PictureFrame>
-                  <img src={hotsnack.image} alt={hotsnack.name} className="w-full h-auto" />
-                </PictureFrame>
-                <div className={`mt-6 shadow-lg ${plateClass}`}>
-                  <div className="text-center text-[0.6em] font-bold pt-1 pb-0 whitespace-pre-line text-[#2c281e] leading-tight px-1">
-                    {hotsnack.name}
-                  </div>
-                  <hr className="hr-plate" />
-                  <div className="text-center text-[0.6em] pt-1 pb-1 font-[family-name:var(--font-lusitana)] text-[#2c281e]">
-                    {hotsnack.store}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+      {selected && (
+        <HotsnackDetailModal hotsnack={selected} onChange={applyChange} onClose={() => setSelectedUuid(null)} />
+      )}
+    </>
   );
 }

@@ -1,113 +1,50 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useState } from "react";
 
-type Phase = "idle" | "opening";
+const STORAGE_KEY = "museum_entered";
 
-export default function MuseumEntrance({ onComplete }: { onComplete: () => void }) {
-  const [visible, setVisible] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const triggerOpen = useCallback(() => {
-    if (phase === "opening") return;
-    if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
-
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      sessionStorage.setItem("museum_entered", "1");
-      setVisible(false);
-      onComplete();
-      return;
-    }
-
-    setPhase("opening");
-    setTimeout(() => {
-      sessionStorage.setItem("museum_entered", "1");
-      setVisible(false);
-      onComplete();
-    }, 1050);
-  }, [phase, onComplete]);
+/** 初めて来館したときだけ、扉が開く演出を出す。 */
+export default function MuseumEntrance() {
+  const [phase, setPhase] = useState<"pending" | "closed" | "opening" | "done">("pending");
 
   useEffect(() => {
-    if (!sessionStorage.getItem("museum_entered")) {
-      setVisible(true);
-      autoTimerRef.current = setTimeout(() => {
-        setPhase("opening");
-        setTimeout(() => {
-          sessionStorage.setItem("museum_entered", "1");
-          setVisible(false);
-          onComplete();
-        }, 1050);
-      }, 2200);
-    } else {
-      onComplete();
+    const skip =
+      sessionStorage.getItem(STORAGE_KEY) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPhase(skip ? "done" : "closed");
+  }, []);
+
+  useEffect(() => {
+    if (phase === "closed") {
+      const timer = setTimeout(() => setPhase("opening"), 1300);
+      return () => clearTimeout(timer);
     }
-    return () => {
-      if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
-    };
-  }, []); // onComplete は mount 時のみ実行、以降は autoTimerRef で管理
+    if (phase === "opening") {
+      sessionStorage.setItem(STORAGE_KEY, "1");
+      const timer = setTimeout(() => setPhase("done"), 800);
+      return () => clearTimeout(timer);
+    }
+  }, [phase]);
 
-  if (!visible) return null;
-
-  const isOpening = phase === "opening";
+  if (phase === "done") return null;
+  if (phase === "pending") return <div className="entrance entrance--pending" />;
 
   return (
-    <div
-      className={`museum-entrance${isOpening ? " museum-entrance--opening" : ""}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="ホットスナック美術館 入口"
-      onClick={triggerOpen}
+    <button
+      className={`entrance ${phase === "opening" ? "entrance--opening" : ""}`}
+      aria-label="美術館に入る"
+      onClick={() => setPhase("opening")}
     >
-      {/* Warm glow that floods through as doors open */}
-      <div className="museum-entrance__glow" />
-
-      {/* Light seeping through the center crack */}
-      <div className="museum-entrance__crack" />
-
-      {/* Museum nameplate sign */}
-      <div
-        className="museum-entrance__sign"
-        style={isOpening ? { opacity: 0, transition: "opacity 0.2s ease", pointerEvents: "none" } : {}}
-      >
-        <div className="museum-sign">
-          <p className="museum-sign__main">ホットスナック</p>
-          <p className="museum-sign__main museum-sign__main--lg">美術館</p>
-          <div className="museum-sign__rule" />
-          <p className="museum-sign__en">HOTSNACK GALLERY</p>
-        </div>
-      </div>
-
-      {/* Left door */}
-      <div className={`museum-door museum-door--left${isOpening ? " museum-door--open" : ""}`}>
-        <div className="museum-door__frame">
-          <div className="museum-door__panel museum-door__panel--top">
-            <div className="museum-door__diamond" />
-          </div>
-          <div className="museum-door__panel museum-door__panel--bottom" />
-        </div>
-        <div className="museum-door__handle museum-door__handle--right" />
-      </div>
-
-      {/* Right door */}
-      <div className={`museum-door museum-door--right${isOpening ? " museum-door--open" : ""}`}>
-        <div className="museum-door__frame">
-          <div className="museum-door__panel museum-door__panel--top">
-            <div className="museum-door__diamond" />
-          </div>
-          <div className="museum-door__panel museum-door__panel--bottom" />
-        </div>
-        <div className="museum-door__handle museum-door__handle--left" />
-      </div>
-
-      {/* Timer progress bar + skip hint */}
-      {!isOpening && (
-        <>
-          <div className="museum-entrance__timer" />
-          <div className="museum-entrance__skip">タップでスキップ</div>
-        </>
-      )}
-    </div>
+      <span className="entrance__door entrance__door--left" />
+      <span className="entrance__door entrance__door--right" />
+      <span className="entrance__title">
+        <span className="bg-paper px-6 py-4 font-mincho text-3xl font-semibold leading-snug md:text-5xl">
+          ホットスナック
+          <br />
+          美術館
+        </span>
+      </span>
+    </button>
   );
 }

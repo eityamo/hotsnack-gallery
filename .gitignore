@@ -56,5 +56,6 @@ next-env.d.ts
 
 # playwright
 /test-results/
+/test-results-shots/
 /playwright-report/
 .playwright-mcp/

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Lusitana } from "next/font/google";
 import "./globals.css";
-import BottomNavigation from "@/components/BottomNavigation";
-import GalleryRoomBg from "@/components/GalleryRoomBg";
+import SiteNavigation from "@/components/SiteNavigation";
+
 const lusitana = Lusitana({
   weight: ["400", "700"],
   subsets: ["latin"],
@@ -24,6 +25,11 @@ export const metadata: Metadata = {
     title: "ホットスナック美術館",
     images: ["/img/ogp.jpeg"],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fffefb",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -53,25 +59,21 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className="min-h-screen flex flex-col">
-        <GalleryRoomBg />
-
-        <header className="gallery-header">
-          <div className="max-w-[375px] md:max-w-5xl mx-auto px-4 py-3">
-            <h1
-              className="font-[family-name:var(--font-lusitana)] text-lg font-bold tracking-wide text-[#e8d5a0]"
-              style={{ textShadow: "0 0 18px rgba(212,160,23,0.35)" }}
-            >
+      <body className="flex min-h-dvh flex-col">
+        <header className="sticky top-0 z-40 border-b border-line bg-paper">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:h-16 md:px-8">
+            <Link href="/" className="font-[family-name:var(--font-lusitana)] text-lg font-bold tracking-wide">
               HOTSNACK GALLERY
-            </h1>
+            </Link>
+            <SiteNavigation placement="header" />
           </div>
         </header>
 
-        <main className="flex-1 max-w-[375px] md:max-w-5xl w-full mx-auto">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-28 pt-8 md:px-8 md:pb-20 md:pt-12">
           {children}
         </main>
 
-        <BottomNavigation />
+        <SiteNavigation placement="bottom" />
       </body>
     </html>
   );

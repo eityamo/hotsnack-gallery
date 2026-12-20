@@ -11,20 +11,16 @@ export async function PUT(
   const { item_uuid } = await params;
   const db = await getD1Db();
 
-  const existing = await db
-    .select()
-    .from(hotsnacks)
+  // 同時に投票されても正しい数になるよう、加算と取得を1つの文で行う
+  const updated = await db
+    .update(hotsnacks)
+    .set({ like_count: sql`${hotsnacks.like_count} + 1` })
     .where(and(eq(hotsnacks.item_uuid, item_uuid), eq(hotsnacks.status, true)))
-    .limit(1);
+    .returning();
 
-  if (existing.length === 0) {
+  if (updated.length === 0) {
     return NextResponse.json(null, { status: 404 });
   }
 
-  await db
-    .update(hotsnacks)
-    .set({ like_count: sql`${hotsnacks.like_count} + 1` })
-    .where(eq(hotsnacks.item_uuid, item_uuid));
-
-  return NextResponse.json({ ...existing[0], like_count: existing[0].like_count + 1 });
+  return NextResponse.json(updated[0]);
 }
