@@ -1,8 +1,8 @@
--- 2026-12-20 時点の公式の一覧にない47作品を非表示にする。
--- 行は消さないので、いいね数は残る。何度流しても結果は同じ。手順は README.md。
+-- 2026-12-20 の作品札化を取り消し、非表示にした47作品を表示に戻す。行もいいね数も残っている。
+-- 何度流しても結果は同じ。
 UPDATE hotsnacks
-SET status = 0, updated_at = '2026-12-20T00:00:00.000Z'
-WHERE status = 1 AND item_uuid IN (
+SET status = 1, updated_at = '2026-12-20T00:00:00.000Z'
+WHERE status = 0 AND item_uuid IN (
   'l663099', -- LAWSON からあげクン　旨辛ラー油味
   'l663098', -- LAWSON Lチキ　ヤンニョムだれ味
   'l663094', -- LAWSON からあげクン　BBQ味

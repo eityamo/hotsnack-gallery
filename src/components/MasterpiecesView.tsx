@@ -9,7 +9,7 @@ import { rankOf } from "@/lib/ranking";
 const LIMIT = 10;
 
 export default function MasterpiecesView() {
-  const { status, works, rooms } = useCollection();
+  const { status, works } = useCollection();
   if (status !== "ready") return <Notice title="名品選" />;
 
   const chosen = works
@@ -36,7 +36,7 @@ export default function MasterpiecesView() {
           {chosen.map((work) => (
             <li key={work.item_uuid}>
               <WalkLink href={`/hotsnack/${encodeURIComponent(work.item_uuid)}`} step="fade" className="group block">
-                <PictureFrame work={work} wall={rooms.find((r) => r.works.includes(work))?.wall} />
+                <PictureFrame src={work.image} />
                 <span className="mt-5 flex items-start gap-4">
                   <span className="shrink-0 font-mincho text-3xl leading-none text-accent">{rankOf(work, works)}位</span>
                   <span>
