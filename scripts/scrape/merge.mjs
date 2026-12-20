@@ -90,7 +90,7 @@ export function mergeStore(rows, store, scraped) {
     let uuid = p.code;
     for (let n = 2; uuids.has(uuid); n++) uuid = `${p.code}-${n}`;
     uuids.add(uuid);
-    // 説明文と画像は転載しない。人が用意して status を 1 にするまで表示されない
+    // 説明文と画像は転載しない。人が説明文を書いて status を 1 にするまで表示されない
     const created = {
       id: String(++id), item_uuid: uuid, name: p.name, price: String(p.price), description: "", image: "",
       ingredient: "", genre: guessGenre(p.name, p.category), store, country: "日本", status: "0",

@@ -77,25 +77,5 @@ export function createClient({ fetchImpl = fetch, interval = INTERVAL_MS } = {})
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
       return res.text();
     },
-
-    /**
-     * 画像が表示できるか調べる。本文は読まず、保存もしない。
-     * gone は「確実に表示できない」、unknown は一時的な失敗の可能性があるもの。
-     */
-    async checkImage(url) {
-      let res;
-      try {
-        res = await request(url);
-      } catch (err) {
-        const code = err.cause?.code ?? err.name;
-        return { state: code === "ENOTFOUND" ? "gone" : "unknown", reason: code };
-      }
-      const type = res.headers.get("content-type") ?? "";
-      await res.body?.cancel();
-      if (res.status === 404 || res.status === 410) return { state: "gone", reason: `HTTP ${res.status}` };
-      if (!res.ok) return { state: "unknown", reason: `HTTP ${res.status}` };
-      if (!type.startsWith("image/")) return { state: "gone", reason: `画像ではない (${type || "不明"})` };
-      return { state: "ok", reason: "" };
-    },
   };
 }

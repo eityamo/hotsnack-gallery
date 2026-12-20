@@ -31,12 +31,7 @@ let rows = parseCsv(readFileSync(csvUrl, "utf-8"));
 
 // ホストが別なので並行で取得する（同じホストへの間隔は client が空ける）。
 // 1社でも失敗したら、何も書かずに終了する
-const [scraped, images] = await Promise.all([
-  Promise.all(STORES.map((s) => scrapeStore(client, s))),
-  Promise.all(
-    rows.filter((r) => r.status === "1" && /^https?:/.test(r.image)).map(async (row) => ({ row, ...(await client.checkImage(row.image)) }))
-  ),
-]);
+const scraped = await Promise.all(STORES.map((s) => scrapeStore(client, s)));
 
 const results = scraped.map(({ store, products }) => {
   const result = mergeStore(rows, store, products);
@@ -44,11 +39,8 @@ const results = scraped.map(({ store, products }) => {
   return { store, ...result };
 });
 
-const gone = new Set(images.filter((i) => i.state === "gone").map((i) => i.row.item_uuid));
-for (const row of rows) if (gone.has(row.item_uuid)) row.status = "0";
-
 const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-writeFileSync(reportUrl, buildReport({ date, results, images }));
+writeFileSync(reportUrl, buildReport({ date, results }));
 console.log("scrape-report.md を作成しました");
 if (process.argv.includes("--write")) {
   writeFileSync(csvUrl, stringifyCsv(rows));

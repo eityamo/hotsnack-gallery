@@ -16,7 +16,7 @@ description: コンビニ公式サイトとの差分を取り、ホットスナ�
 
 1. `npm run scrape` で `scrape-report.md` を作り、件数と一覧を確認する
 2. 問題がなければ `npm run scrape -- --write` で CSV を更新する
-3. 新規商品のうち公開するものは、自分で用意した説明文と画像を入れ、ジャンルを見直して `status` を `1` にする
+3. 新規商品のうち公開するものは、自分で書いた説明文を入れ、ジャンルを見直して `status` を `1` にする
 4. 終売候補は、終売を確認できたものだけ `status` を `0` にする
 5. `npm run generate-seed`、`npm run lint`、`npm test` を実行し、PR を作る
 

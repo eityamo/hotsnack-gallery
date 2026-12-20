@@ -8,9 +8,9 @@ import Notice from "@/components/Notice";
 import PictureFrame from "@/components/PictureFrame";
 import SpeakButton from "@/components/SpeakButton";
 import { useWalk, WalkLink } from "@/components/Walk";
-import { share } from "@/lib/share";
+import { share, SITE_SUMMARY } from "@/lib/share";
 
-export default function WorkView() {
+export default function WorkView({ title, text }: { title?: string; text?: string }) {
   const params = useParams<{ item_uuid: string }>();
   const uuid = decodeURIComponent(params.item_uuid);
   const walk = useWalk();
@@ -46,7 +46,7 @@ export default function WorkView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [walk, prevHref, nextHref, roomHref]);
 
-  if (status !== "ready") return <Notice />;
+  if (status !== "ready") return <Notice title={title} text={text} />;
   if (!room || !work) {
     return (
       <div className="page text-center">
@@ -106,7 +106,7 @@ export default function WorkView() {
         </div>
 
         <div className="study__work">
-          <PictureFrame src={work.image} alt={work.name} active />
+          <PictureFrame work={work} wall={room.wall} active />
         </div>
 
         <article className="placard study__placard">
@@ -151,6 +151,12 @@ export default function WorkView() {
               <Icon name="share" />
               この作品をシェア
             </button>
+            <p className="mt-3 text-xs leading-5 text-muted">
+              {SITE_SUMMARY}
+              <WalkLink href="/" step="back" className="flex min-h-11 w-fit items-center underline hover:text-accent">
+                入口から見る
+              </WalkLink>
+            </p>
           </div>
         </article>
       </div>
