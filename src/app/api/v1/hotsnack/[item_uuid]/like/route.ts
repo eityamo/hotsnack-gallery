@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getD1Db } from "@/lib/db";
 import { hotsnacks } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 
 export async function PUT(
@@ -14,7 +14,7 @@ export async function PUT(
   const existing = await db
     .select()
     .from(hotsnacks)
-    .where(eq(hotsnacks.item_uuid, item_uuid))
+    .where(and(eq(hotsnacks.item_uuid, item_uuid), eq(hotsnacks.status, true)))
     .limit(1);
 
   if (existing.length === 0) {

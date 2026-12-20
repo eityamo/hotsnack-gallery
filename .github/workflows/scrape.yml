@@ -1,0 +1,70 @@
+name: Scrape hotsnacks
+
+on:
+  schedule:
+    - cron: "0 21 * * 0" # 毎週月曜 6:00 (日本時間)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: scrape-hotsnacks
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm install
+
+      - name: Scrape
+        run: |
+          npm run scrape -- --write
+          npm run generate-seed
+          cat scrape-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # GITHUB_TOKEN で作った PR では CI が動かないため、ここで確認する
+      - name: Test
+        run: npm test
+
+      # 本番 D1 には書き込まない。反映手順は README を参照
+      - name: Create or update pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: data/scrape-update
+        run: |
+          if git diff --quiet -- seed/hotsnack.csv; then
+            echo "データの差分はありません"
+            exit 0
+          fi
+          # 確認中の PR に人が加えた変更を上書きしない
+          git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ] && git log --format=%ae "origin/main..origin/$BRANCH" | grep -qv '^41898282+github-actions\[bot\]@users.noreply.github.com$'; then
+            echo "::warning::PR #$pr に人のコミットがあるため更新しません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add seed/hotsnack.csv seed/seed.sql
+          git commit -m "data: 公式サイトとの差分を商品データに反映"
+          git push --force origin "$BRANCH"
+          title="商品データの更新 ($(TZ=Asia/Tokyo date +%Y-%m-%d))"
+          # PR 本文の上限 (65,536 文字) に収める。全文は Actions の実行結果に残る
+          node -e 'const fs = require("node:fs"); const s = fs.readFileSync("scrape-report.md", "utf8"); fs.writeFileSync("pr-body.md", s.length > 60000 ? s.slice(0, 60000) + "\n\n（長いため省略。全文は Actions の実行結果を参照）\n" : s);'
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file pr-body.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file pr-body.md
+          fi

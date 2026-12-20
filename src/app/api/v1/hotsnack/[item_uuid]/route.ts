@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getD1Db } from "@/lib/db";
 import { hotsnacks } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 
 export async function GET(
@@ -13,7 +13,7 @@ export async function GET(
   const result = await db
     .select()
     .from(hotsnacks)
-    .where(eq(hotsnacks.item_uuid, item_uuid))
+    .where(and(eq(hotsnacks.item_uuid, item_uuid), eq(hotsnacks.status, true)))
     .limit(1);
 
   if (result.length === 0) {

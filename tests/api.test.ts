@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { SQL } from "drizzle-orm";
+import { SQLiteSyncDialect } from "drizzle-orm/sqlite-core";
 
 // Mock getCloudflareContext
 const mockDb = {
@@ -8,9 +10,12 @@ const mockDb = {
 
 // Chain mock setup
 const mockLimit = vi.fn();
-const mockWhere = vi.fn(() => ({ limit: mockLimit }));
 const mockOrderBy = vi.fn(() => ({ limit: mockLimit }));
-const mockFrom = vi.fn(() => ({ where: mockWhere, orderBy: mockOrderBy }));
+const mockWhere = vi.fn((_condition: SQL) => ({
+  limit: mockLimit,
+  orderBy: mockOrderBy,
+}));
+const mockFrom = vi.fn(() => ({ where: mockWhere }));
 const mockSet = vi.fn(() => ({ where: vi.fn() }));
 
 mockDb.select.mockReturnValue({ from: mockFrom });
@@ -28,8 +33,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockDb.select.mockReturnValue({ from: mockFrom });
   mockDb.update.mockReturnValue({ set: mockSet });
-  mockFrom.mockReturnValue({ where: mockWhere, orderBy: mockOrderBy });
-  mockWhere.mockReturnValue({ limit: mockLimit });
+  mockFrom.mockReturnValue({ where: mockWhere });
+  mockWhere.mockReturnValue({ limit: mockLimit, orderBy: mockOrderBy });
   mockOrderBy.mockReturnValue({ limit: mockLimit });
 });
 
@@ -108,5 +113,53 @@ describe("PUT /api/v1/hotsnack/[item_uuid]/like", () => {
 
     expect(response.status).toBe(200);
     expect(data.like_count).toBe(11);
+  });
+});
+
+describe("非表示の商品 (status=0) を除外する", () => {
+  const params = { params: Promise.resolve({ item_uuid: "test-uuid" }) };
+  const request = new Request("http://localhost");
+
+  const expectStatusFilter = () => {
+    const query = new SQLiteSyncDialect().sqlToQuery(mockWhere.mock.calls[0][0]);
+    expect(query.sql).toContain('"hotsnacks"."status" = ?');
+    expect(query.params).toContain(1);
+  };
+
+  it("一覧", async () => {
+    mockOrderBy.mockResolvedValue([] as never);
+    const { GET } = await import("@/app/api/v1/hotsnacks/route");
+    await GET();
+    expectStatusFilter();
+  });
+
+  it("ランダム", async () => {
+    mockLimit.mockResolvedValue([]);
+    const { GET } = await import("@/app/api/v1/random/route");
+    await GET();
+    expectStatusFilter();
+  });
+
+  it("詳細", async () => {
+    mockLimit.mockResolvedValue([]);
+    const { GET } = await import("@/app/api/v1/hotsnack/[item_uuid]/route");
+    expect((await GET(request, params)).status).toBe(404);
+    expectStatusFilter();
+  });
+
+  it("いいね", async () => {
+    mockLimit.mockResolvedValue([]);
+    const { PUT } = await import("@/app/api/v1/hotsnack/[item_uuid]/like/route");
+    expect((await PUT(request, params)).status).toBe(404);
+    expectStatusFilter();
+    expect(mockDb.update).not.toHaveBeenCalled();
+  });
+
+  it("微妙", async () => {
+    mockLimit.mockResolvedValue([]);
+    const { PUT } = await import("@/app/api/v1/hotsnack/[item_uuid]/dislike/route");
+    expect((await PUT(request, params)).status).toBe(404);
+    expectStatusFilter();
+    expect(mockDb.update).not.toHaveBeenCalled();
   });
 });
