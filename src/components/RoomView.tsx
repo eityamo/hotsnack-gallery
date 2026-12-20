@@ -95,7 +95,7 @@ export default function RoomView({ title, intro }: { title?: string; intro?: str
                       link.querySelector(".frame")?.setAttribute("data-active-work", "true");
                     }}
                   >
-                    <PictureFrame src={work.image} lazy active={work.item_uuid === lastViewed} />
+                    <PictureFrame work={work} wall={room.wall} lazy active={work.item_uuid === lastViewed} />
                     <span className="placard work__placard">
                       <span className="work-name block font-mincho text-[0.9375rem] leading-snug">{work.name}</span>
                       <span className="mt-0.5 block text-xs text-muted">{work.store}</span>

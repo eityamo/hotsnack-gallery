@@ -56,6 +56,7 @@ src/
     ├── client-api.ts           # 画面から API を呼ぶ関数
     ├── rooms.ts                # 部屋の順路, 壁の色, 解説文
     ├── share.ts                # シェアの文面, サイトの名前・紹介文・URL
+    ├── artwork.ts              # 額の中身 (自前の写真か作品札か)
     ├── metadata.ts             # title, 正規 URL, OGP, 構造化データ
     ├── works.ts                # サーバー側での作品の取得
     └── ranking.ts              # 順位
@@ -66,6 +67,7 @@ seed/
 ├── seed.sql                    # INSERTデータ
 ├── lib.mjs                     # CSV / SQL の共通処理
 ├── generate-seed.mjs           # CSV → seed.sql 変換スクリプト
+├── updates/                    # 本番 D1 に1回だけ流す UPDATE 文と手順
 ├── upsert.mjs                  # upsert SQL の組み立て
 └── generate-upsert.mjs         # CSV → upsert.sql 変換スクリプト
 
@@ -73,7 +75,7 @@ scripts/og/                     # シェア画像 (OGP) の生成
 
 scripts/scrape/
 ├── index.mjs                   # 入口 (取得 → 照合 → レポート / CSV)
-├── http.mjs                    # 取得間隔, リトライ, robots.txt, 画像の確認
+├── http.mjs                    # 取得間隔, リトライ, robots.txt
 ├── merge.mjs                   # 既存データとの照合
 ├── report.mjs                  # Markdown レポート
 └── stores/                     # 店舗ごとのパーサー
@@ -104,6 +106,7 @@ scripts/scrape/
 - `page.tsx` は検索とシェアの情報を返す Server Component、画面は `src/components/*View.tsx` の Client Component。ページを足すときは `pageMetadata` を使い、`src/app/sitemap.ts` にも加える
 - マーケティングの方針と、これからやることは `docs/marketing.md`
 - シェアの文面と URL は `src/lib/share.ts`、OGP 画像の絵柄は `scripts/og/design.mjs`。公式サイトの商品画像は使わない
+- 額の中身は、`/img/works/` の自前の写真があれば写真、なければ作品札 (`PictureFrame`)。外部の画像 URL は表示しない
 - モバイルファースト設計: 375px 幅を基準に、768px 以上で PC 向けの配置にする (本文の最大幅は 1152px)
 - デザインは「館内を歩く」体験: 部屋ごとに壁の色が変わり、壁沿いに横へ進み、戸口から次の部屋へ入る。部屋の追加や解説文は `src/lib/rooms.ts`
 - 作品はモーダルで出さない。`WalkLink` / `useWalk` で移動し、作品に近づく・下がる動きは View Transitions で付ける

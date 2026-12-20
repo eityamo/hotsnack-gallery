@@ -8,9 +8,7 @@ const table = (head, rows) =>
     ? "なし"
     : [head, head.map(() => "---"), ...rows].map((r) => `| ${r.join(" | ")} |`).join("\n");
 
-export function buildReport({ date, results, images }) {
-  const gone = images.filter((i) => i.state === "gone");
-  const unknown = images.filter((i) => i.state === "unknown");
+export function buildReport({ date, results }) {
   const all = (key) => results.flatMap((r) => r[key].map((x) => ({ store: r.store, ...x })));
   const missing = results.flatMap((r) => r.missing);
   return `# ホットスナック差分レポート（${date}）
@@ -19,8 +17,6 @@ ${table(
   ["店舗", "サイトの商品", "既存と一致", "新規", "価格更新", "終売候補"],
   results.map((r) => [esc(r.store), r.scraped, r.matched, r.added.length, r.updated.length, r.missing.length])
 )}
-
-画像の確認: ${images.length} 件中、表示できない ${gone.length} 件、判定できない ${unknown.length} 件
 
 ## 価格更新
 
@@ -33,7 +29,7 @@ ${table(
 
 ## 新規
 
-\`status=0\`（非表示）で CSV に追加します（\`--write\` 時）。公開するには、説明文と画像を自分で用意し、ジャンルを見直して \`status\` を \`1\` にしてください。
+\`status=0\`（非表示）で CSV に追加します（\`--write\` 時）。公開するには、説明文を自分で書き、ジャンルを見直して \`status\` を \`1\` にしてください。
 
 ${table(
   ["店舗", "item\\_uuid", "商品", "価格", "仮ジャンル", "販売地域", "公式"],
@@ -47,17 +43,5 @@ ${table(
 サイトの一覧に見つからなかった表示中の商品です。CSV は変更していません。終売を確認できたら \`status\` を \`0\` にしてください。
 
 ${table(["店舗", "item\\_uuid", "商品"], missing.map((r) => [esc(r.store), esc(r.item_uuid), esc(r.name)]))}
-
-## 画像を表示できない商品
-
-\`status=0\` に変更します（\`--write\` 時）。
-
-${table(["店舗", "item\\_uuid", "商品", "理由"], gone.map((i) => [esc(i.row.store), esc(i.row.item_uuid), esc(i.row.name), esc(i.reason)]))}
-
-## 画像を判定できなかった商品
-
-一時的な失敗の可能性があるため、変更していません。
-
-${table(["店舗", "item\\_uuid", "商品", "理由"], unknown.map((i) => [esc(i.row.store), esc(i.row.item_uuid), esc(i.row.name), esc(i.reason)]))}
 `;
 }

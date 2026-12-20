@@ -106,7 +106,7 @@ export default function WorkView({ title, text }: { title?: string; text?: strin
         </div>
 
         <div className="study__work">
-          <PictureFrame src={work.image} alt={work.name} active />
+          <PictureFrame work={work} wall={room.wall} active />
         </div>
 
         <article className="placard study__placard">

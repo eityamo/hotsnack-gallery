@@ -15,7 +15,7 @@ export default function Doorway({ room, work }: { room?: Room; work?: Hotsnack }
         <polygon points="96,388 204,388 236,480 64,480" fill="#fff" opacity=".2" />
       </svg>
       <span className="doorway__glow" />
-      <span className="doorway__work">{work && <PictureFrame src={work.image} />}</span>
+      <span className="doorway__work">{work && <PictureFrame work={work} wall={room?.wall} />}</span>
     </span>
   );
 }

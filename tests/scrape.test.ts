@@ -121,20 +121,6 @@ describe("HTTP", () => {
     const client = createClient({ fetchImpl: vi.fn(async () => respond("", 503)), interval: 0 });
     await expect(client.getHtml("https://example.com/a")).rejects.toThrow("確認できません");
   });
-
-  it("画像の状態を区別する", async () => {
-    const check = (fetchImpl: () => Promise<Response>) =>
-      createClient({ fetchImpl, interval: 0 }).checkImage("https://example.com/a.jpg").then((r) => r.state);
-    const fail = (code: string) => async () => {
-      throw Object.assign(new TypeError("fetch failed"), { cause: { code } });
-    };
-    expect(await check(async () => respond("x", 200, "image/png"))).toBe("ok");
-    expect(await check(async () => respond("x", 200, "text/html"))).toBe("gone");
-    expect(await check(async () => respond("", 404))).toBe("gone");
-    expect(await check(async () => respond("", 503))).toBe("unknown");
-    expect(await check(fail("ENOTFOUND"))).toBe("gone");
-    expect(await check(fail("ECONNRESET"))).toBe("unknown");
-  });
 });
 
 describe("CSV と SQL", () => {
@@ -171,7 +157,7 @@ describe("CSV と SQL", () => {
 describe("レポート", () => {
   it("件数を載せ、商品名の記号や通知を無効にする", () => {
     const result = mergeStore([row()], "S", [product(), product({ code: "1", name: "@user <b>|新" })]);
-    const report = buildReport({ date: "2026-01-01", results: [{ store: "S", ...result }], images: [] });
+    const report = buildReport({ date: "2026-01-01", results: [{ store: "S", ...result }] });
     expect(report).toContain("| S | 2 | 1 | 1 | 1 | 0 |");
     expect(report).toContain("@\u200buser &lt;b&gt;\\|新");
   });
