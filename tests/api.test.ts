@@ -16,7 +16,9 @@ const mockWhere = vi.fn((_condition: SQL) => ({
   orderBy: mockOrderBy,
 }));
 const mockFrom = vi.fn(() => ({ where: mockWhere }));
-const mockSet = vi.fn(() => ({ where: vi.fn() }));
+const mockReturning = vi.fn();
+const mockUpdateWhere = vi.fn((_condition: SQL) => ({ returning: mockReturning }));
+const mockSet = vi.fn(() => ({ where: mockUpdateWhere }));
 
 mockDb.select.mockReturnValue({ from: mockFrom });
 mockDb.update.mockReturnValue({ set: mockSet });
@@ -98,9 +100,8 @@ describe("GET /api/v1/random", () => {
 });
 
 describe("PUT /api/v1/hotsnack/[item_uuid]/like", () => {
-  it("increments like_count", async () => {
-    const mockItem = { id: 1, item_uuid: "test-uuid", like_count: 10 };
-    mockLimit.mockResolvedValue([mockItem]);
+  it("保存後の like_count を返す", async () => {
+    mockReturning.mockResolvedValue([{ id: 1, item_uuid: "test-uuid", like_count: 11 }]);
 
     const { PUT } = await import(
       "@/app/api/v1/hotsnack/[item_uuid]/like/route"
@@ -120,8 +121,8 @@ describe("非表示の商品 (status=0) を除外する", () => {
   const params = { params: Promise.resolve({ item_uuid: "test-uuid" }) };
   const request = new Request("http://localhost");
 
-  const expectStatusFilter = () => {
-    const query = new SQLiteSyncDialect().sqlToQuery(mockWhere.mock.calls[0][0]);
+  const expectStatusFilter = (where = mockWhere) => {
+    const query = new SQLiteSyncDialect().sqlToQuery(where.mock.calls[0][0] as SQL);
     expect(query.sql).toContain('"hotsnacks"."status" = ?');
     expect(query.params).toContain(1);
   };
@@ -148,18 +149,16 @@ describe("非表示の商品 (status=0) を除外する", () => {
   });
 
   it("いいね", async () => {
-    mockLimit.mockResolvedValue([]);
+    mockReturning.mockResolvedValue([]);
     const { PUT } = await import("@/app/api/v1/hotsnack/[item_uuid]/like/route");
     expect((await PUT(request, params)).status).toBe(404);
-    expectStatusFilter();
-    expect(mockDb.update).not.toHaveBeenCalled();
+    expectStatusFilter(mockUpdateWhere as never);
   });
 
   it("微妙", async () => {
-    mockLimit.mockResolvedValue([]);
+    mockReturning.mockResolvedValue([]);
     const { PUT } = await import("@/app/api/v1/hotsnack/[item_uuid]/dislike/route");
     expect((await PUT(request, params)).status).toBe(404);
-    expectStatusFilter();
-    expect(mockDb.update).not.toHaveBeenCalled();
+    expectStatusFilter(mockUpdateWhere as never);
   });
 });
