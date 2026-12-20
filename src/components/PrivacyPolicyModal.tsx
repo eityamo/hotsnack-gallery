@@ -12,17 +12,11 @@ export default function PrivacyPolicyModal({ onClose }: { onClose: () => void })
           当社は、お客様から以下の情報を取得します。
         </p>
         <ul>
-          <li>Cookie(クッキー)を用いて生成された識別情報</li>
-          <li>
-            OSが生成するID、端末の種類、端末識別子等のお客様が利用するOSや端末に関する情報
-          </li>
-          <li>
-            当社ウェブサイトの滞在時間、入力履歴、購買履歴等の当社ウェブサイトにおけるお客様の行動履歴
-          </li>
-          <li>
-            当社アプリの起動時間、入力履歴、購買履歴等の当社アプリの利用履歴
-          </li>
-          <li>お客様の位置情報</li>
+          <li>表示したページと、その直前に見ていたページ（参照元）のURL</li>
+          <li>ブラウザ、OS、端末の種類</li>
+          <li>アクセス元の国</li>
+          <li>ページの表示にかかった時間</li>
+          <li>作品への「いいね」「微妙」の回数（誰が押したかは記録しません）</li>
         </ul>
 
         <h3>
@@ -75,7 +69,16 @@ export default function PrivacyPolicyModal({ onClose }: { onClose: () => void })
 
         <h3>アクセス解析ツール</h3>
         <p>
-          当社は、お客様のアクセス解析のために、「Googleアナリティクス」を利用しています。Googleアナリティクスは、トラフィックデータの収集のためにCookieを使用しています。トラフィックデータは匿名で収集されており、個人を特定するものではありません。Cookieを無効にすれば、これらの情報の収集を拒否することができます。詳しくはお使いのブラウザの設定をご確認ください。
+          当社は、アクセス解析のために、Cloudflare, Inc. の「Cloudflare Web Analytics」を利用しています。ページの表示回数、参照元、ブラウザ、国などを集計するもので、Cookieは使用しません。計測のため、これらの情報は同社に送信されます。詳しくは
+          <a
+            href="https://www.cloudflare.com/web-analytics/"
+            className="text-accent underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cloudflare Web Analyticsの説明
+          </a>
+          をご覧ください。
         </p>
 
         <h3>
@@ -90,6 +93,7 @@ export default function PrivacyPolicyModal({ onClose }: { onClose: () => void })
           お問い合わせの際は、公式アカウントのメッセージにて承ります。
         </p>
         <p className="text-right">2022年07月25日 制定</p>
+        <p className="text-right">2026年12月20日 改定</p>
         <div className="text-center mt-2">
           <a
             href="https://twitter.com/eityamo"
