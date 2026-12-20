@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run generate-og",
     "build": "next build",
     "start": "next start",
     "pages:build": "npx opennextjs-cloudflare build",
@@ -13,6 +14,7 @@
     "db:setup:local": "npm run db:migrate:local && npm run db:seed:local",
     "generate-seed": "node seed/generate-seed.mjs",
     "generate-upsert": "node seed/generate-upsert.mjs",
+    "generate-og": "node scripts/og/index.mjs",
     "scrape": "node scripts/scrape/index.mjs",
     "lint": "eslint src/ scripts/",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",

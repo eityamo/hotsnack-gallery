@@ -28,6 +28,7 @@ npm run dev              # http://localhost:3000
 | `npm run db:seed:local` | シードデータのみ投入 |
 | `npm run generate-seed` | CSVからseed.sqlを再生成 |
 | `npm run generate-upsert` | CSVから本番D1向けの `seed/upsert.sql` を作成 (実行はしない) |
+| `npm run generate-og` | シェア画像を `public/img/og/` に作成 (`npm run build` の前に自動で動く) |
 | `npm run scrape` | 公式サイトとの差分レポート `scrape-report.md` を作成 |
 | `npm run scrape -- --write` | 差分レポートに加えて `seed/hotsnack.csv` も更新 |
 
@@ -42,6 +43,10 @@ npm run dev              # http://localhost:3000
 | `/api/v1/hotsnack/:item_uuid/dislike` | PUT | 微妙+1 |
 
 どの API も `status = 1`（表示）の商品だけを扱います。画像切れなどで外す商品は、行を削除せず `seed/hotsnack.csv` の `status` 列を `0` にして `npm run generate-seed` を実行します。CSV の変更は本番 D1 には自動で反映されません。
+
+## シェア画像 (OGP)
+
+作品ごとの画像 (1200×630) はビルド時に作り、静的ファイルとして配信します。1枚の描画に数百ミリ秒の CPU を使い、Workers 無料プランの上限 (10ms) を超えるためです。名前と価格は `seed/hotsnack.csv`、いいね数はビルド時点の本番の値で、次のデプロイまで変わりません。絵柄は `scripts/og/design.mjs` にあります。公式サイトの商品画像は使いません。
 
 ## 商品データの更新
 
