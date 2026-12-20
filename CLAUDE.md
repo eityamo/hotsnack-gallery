@@ -33,11 +33,13 @@ npm run scrape           # 公式サイトとの差分レポートを作成 (-- 
 src/
 ├── app/
 │   ├── layout.tsx              # ルートレイアウト (ヘッダー + BottomNavigation)
-│   ├── page.tsx                # エントランス (Client Component)
+│   ├── page.tsx                # エントランス (画面は EntranceView)
+│   ├── not-found.tsx           # 404
+│   ├── sitemap.ts / robots.ts  # 検索エンジン向け
 │   ├── globals.css             # 配色, 館内の空間, 画面の移動の動き
-│   ├── hotsnack/[item_uuid]/   # 作品の前 (OGP は Server, 画面は WorkView)
-│   ├── rooms/[room]/           # 展示室 (ジャンルごとの部屋)
-│   ├── categories/             # 名品選 (いいねの多い作品)
+│   ├── hotsnack/[item_uuid]/   # 作品の前 (画面は WorkView)
+│   ├── rooms/[room]/           # 展示室 (ジャンルごとの部屋。画面は RoomView)
+│   ├── categories/             # 名品選 (いいねの多い作品。画面は MasterpiecesView)
 │   └── api/v1/                 # API Routes
 │       ├── random/             # GET: ランダムなitem_uuid返却
 │       ├── hotsnacks/          # GET: 表示中の全件取得 (like_count DESC)
@@ -53,7 +55,9 @@ src/
     ├── db.ts                   # D1接続 (getCloudflareContext経由)
     ├── client-api.ts           # 画面から API を呼ぶ関数
     ├── rooms.ts                # 部屋の順路, 壁の色, 解説文
-    ├── share.ts                # シェアの文面, サイトの URL
+    ├── share.ts                # シェアの文面, サイトの名前・紹介文・URL
+    ├── metadata.ts             # title, 正規 URL, OGP, 構造化データ
+    ├── works.ts                # サーバー側での作品の取得
     └── ranking.ts              # 順位
 
 seed/
@@ -97,7 +101,8 @@ scripts/scrape/
 
 - ローカルD1は `initOpenNextCloudflareForDev()` で自動バインドされる (`next.config.ts`)
 - API Routes で D1 にアクセスする際は `const db = await getD1Db()` を使用
-- ページは Client Component (`"use client"`)。作品ページだけは `page.tsx` が OGP を返す Server Component で、画面は `src/components/WorkView.tsx`
+- `page.tsx` は検索とシェアの情報を返す Server Component、画面は `src/components/*View.tsx` の Client Component。ページを足すときは `pageMetadata` を使い、`src/app/sitemap.ts` にも加える
+- マーケティングの方針と、これからやることは `docs/marketing.md`
 - シェアの文面と URL は `src/lib/share.ts`、OGP 画像の絵柄は `scripts/og/design.mjs`。公式サイトの商品画像は使わない
 - モバイルファースト設計: 375px 幅を基準に、768px 以上で PC 向けの配置にする (本文の最大幅は 1152px)
 - デザインは「館内を歩く」体験: 部屋ごとに壁の色が変わり、壁沿いに横へ進み、戸口から次の部屋へ入る。部屋の追加や解説文は `src/lib/rooms.ts`

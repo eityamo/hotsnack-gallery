@@ -1,6 +1,11 @@
 /** 本番の URL。OGP と正規 URL、シェアに使う。 */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hotsnack-gallery.pages.dev").replace(/\/+$/, "");
 
+export const SITE_NAME = "ホットスナック美術館";
+
+/** 何のサービスかを一文で伝える。トップ、作品の前、検索結果の説明に使う。 */
+export const SITE_SUMMARY = "コンビニのホットスナックを、美術品に見立てて眺める無料の美術館です。";
+
 interface SharedWork {
   item_uuid: string;
   name: string;

@@ -4,7 +4,7 @@ import "./globals.css";
 import { CollectionProvider } from "@/components/Collection";
 import SiteNavigation from "@/components/SiteNavigation";
 import { WalkLink, WalkProvider } from "@/components/Walk";
-import { SITE_URL } from "@/lib/share";
+import { SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/share";
 
 const lusitana = Lusitana({
   weight: ["400", "700"],
@@ -19,22 +19,11 @@ const shippori = Shippori_Mincho({
   variable: "--font-shippori",
 });
 
+// 各ページの title や正規 URL は pageMetadata で付ける
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "ホットスナック美術館",
-  description:
-    "コンビニのホットスナックがじっくり選べないという問題を解決するアプリ。コンビニ3社のホットスナックを閲覧できます。",
-  openGraph: {
-    title: "ホットスナック美術館",
-    description:
-      "コンビニのホットスナックがじっくり選べないという問題を解決するアプリ",
-    images: ["/img/og/site.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ホットスナック美術館",
-    images: ["/img/og/site.png"],
-  },
+  title: SITE_NAME,
+  description: SITE_SUMMARY,
 };
 
 export const viewport: Viewport = {

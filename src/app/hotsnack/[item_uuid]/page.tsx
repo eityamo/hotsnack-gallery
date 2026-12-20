@@ -1,43 +1,53 @@
 import type { Metadata } from "next";
-import { and, eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { preload } from "react-dom";
+import JsonLd from "@/components/JsonLd";
 import WorkView from "@/components/WorkView";
-import { hotsnacks } from "@/db/schema";
-import { getD1Db } from "@/lib/db";
-import { workImagePath, workPath } from "@/lib/share";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/metadata";
+import { SITE_NAME, workImagePath, workPath } from "@/lib/share";
+import { tryLoadRooms } from "@/lib/works";
 
-async function findWork(uuid: string) {
-  try {
-    const db = await getD1Db();
-    const [work] = await db
-      .select()
-      .from(hotsnacks)
-      .where(and(eq(hotsnacks.item_uuid, uuid), eq(hotsnacks.status, true)))
-      .limit(1);
-    return work;
-  } catch (e) {
-    // メタ情報が作れなくても、作品は見られるようにする
-    console.error("作品のメタ情報を取得できません", e);
-  }
-}
+type Props = { params: Promise<{ item_uuid: string }> };
 
-export async function generateMetadata({ params }: { params: Promise<{ item_uuid: string }> }): Promise<Metadata> {
+async function findWork(params: Props["params"]) {
   const uuid = decodeURIComponent((await params).item_uuid);
-  const work = await findWork(uuid);
-  if (!work) return {};
-
-  const title = `${work.name}（${work.store}）｜ホットスナック美術館`;
-  const description = `${work.store}の「${work.name}」${work.price.toLocaleString("ja-JP")}円（税込）を、美術品として鑑賞できます。気に入ったら、いいねで評価してください。`;
-  const url = workPath(uuid);
-  const image = { url: workImagePath(uuid), width: 1200, height: 630, alt: `${work.name}の作品札` };
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { type: "article", siteName: "ホットスナック美術館", locale: "ja_JP", title, description, url, images: [image] },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
-  };
+  const rooms = await tryLoadRooms();
+  if (!rooms) return null;
+  for (const room of rooms) {
+    const work = room.works.find((w) => w.item_uuid === uuid);
+    if (work) return { room, work, priceLabel: `${work.price.toLocaleString("ja-JP")}円（税込）` };
+  }
+  notFound();
 }
 
-export default function Page() {
-  return <WorkView />;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const found = await findWork(params);
+  if (!found) return {};
+  const { work, priceLabel } = found;
+  return pageMetadata({
+    type: "article",
+    title: `${work.name}（${work.store}）｜${SITE_NAME}`,
+    description: `${work.store}の「${work.name}」${priceLabel}を、美術品として鑑賞できます。気に入ったら、いいねで評価してください。`,
+    path: workPath(work.item_uuid),
+    image: { url: workImagePath(work.item_uuid), width: 1200, height: 630, alt: `${work.name}の作品札` },
+  });
+}
+
+export default async function Page({ params }: Props) {
+  const found = await findWork(params);
+  if (!found) return <WorkView />;
+  const { room, work, priceLabel } = found;
+  // 作品の一覧を待たずに、主役の画像を読み込み始める
+  if (work.image) preload(work.image, { as: "image", fetchPriority: "high" });
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: room.title, path: `/rooms/${room.number}` },
+          { name: work.name, path: workPath(work.item_uuid) },
+        ])}
+      />
+      <WorkView title={work.name} text={`${work.store}\u3000${priceLabel}`} />
+    </>
+  );
 }
